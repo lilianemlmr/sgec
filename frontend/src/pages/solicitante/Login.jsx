@@ -1,12 +1,34 @@
+
 import { useState } from 'react';
+import { api } from '../../services/api';
 
 function Login({ irParaCadastro, aoEntrar }) {
-  const [documento, setDocumento] = useState('');
+  const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [carregando, setCarregando] = useState(false);
 
-  function entrar(evento) {
+  async function entrar(evento) {
     evento.preventDefault();
-    aoEntrar();
+    setCarregando(true);
+
+    try {
+      const resposta = await api('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email,
+          password: senha
+        })
+      });
+
+      localStorage.setItem('token', resposta.token);
+      localStorage.setItem('usuario', JSON.stringify(resposta.user));
+
+      aoEntrar(resposta.user);
+    } catch (erro) {
+      alert(erro.message || 'E-mail ou senha incorretos.');
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -18,13 +40,13 @@ function Login({ irParaCadastro, aoEntrar }) {
         <h2>Entrar na sua conta</h2>
 
         <form onSubmit={entrar}>
-          <label htmlFor="documento">CPF ou CNPJ</label>
+          <label htmlFor="email">E-mail</label>
           <input
-            id="documento"
-            type="text"
-            placeholder="Digite seu CPF ou CNPJ"
-            value={documento}
-            onChange={(e) => setDocumento(e.target.value)}
+            id="email"
+            type="email"
+            placeholder="Digite seu e-mail"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
 
@@ -38,7 +60,9 @@ function Login({ irParaCadastro, aoEntrar }) {
             required
           />
 
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={carregando}>
+            {carregando ? 'Entrando...' : 'Entrar'}
+          </button>
         </form>
 
         <p>Não possui uma conta?</p>
