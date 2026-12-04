@@ -83,10 +83,12 @@ export type Space = {
   created_at: string;
 };
 
-/** Equipamento como vem de vw_catalogo_espacos (SEM id — ver lacunas da API). */
+/** Equipamento de um espaço. O id vem em GET /spaces/:id e GET /spaces?all=true (ADMIN). */
 export type CatalogEquipment = {
+  id?: number;
   name: string;
   quantity: number;
+  notes?: string | null;
 };
 
 /** Linha de space_availability. */
@@ -99,8 +101,8 @@ export type Availability = {
   is_external_allowed: boolean;
 };
 
-/** GET /spaces/:id — só funciona para espaços ATIVOS (usa vw_catalogo_espacos). */
-export type SpaceDetail = Omit<Space, "is_active" | "created_at"> & {
+/** GET /spaces/:id — o ADMIN também consegue abrir espaços desativados. */
+export type SpaceDetail = Omit<Space, "created_at"> & {
   equipamentos: CatalogEquipment[];
   availability: Availability[];
 };
@@ -174,4 +176,40 @@ export type ReportResponse = {
   usage: UsageRow[];
   peakHours: PeakHourRow[];
   requesters: RequesterRow[];
+};
+
+/** GET /users (ADMIN) — usuário com empresa e resumo de reservas. */
+export type UserListRow = {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  cpf_cnpj: string | null;
+  created_at: string;
+  company_id: number | null;
+  corporate_name: string | null;
+  trade_name: string | null;
+  total_reservas: number;
+  pendentes: number;
+  aprovadas: number;
+};
+
+/** GET /companies (ADMIN) — empresa com totais. */
+export type CompanyRow = {
+  id: number;
+  corporate_name: string;
+  trade_name: string | null;
+  cnpj: string;
+  phone: string | null;
+  legal_rep_name: string;
+  legal_rep_cpf: string;
+  created_at: string;
+  total_usuarios: number;
+  total_reservas: number;
+  aprovadas: number;
+};
+
+/** GET /companies/:id (ADMIN) — empresa com a lista de usuários. */
+export type CompanyDetail = Omit<CompanyRow, "total_usuarios" | "total_reservas" | "aprovadas"> & {
+  users: { id: number; name: string; email: string; role: Role; cpf_cnpj: string | null; created_at: string }[];
 };

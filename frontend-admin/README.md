@@ -28,7 +28,7 @@ Antes de entregar, rode `npm run lint` e `npm run build`.
 | `/admin/reservas` | Todas as reservas com filtros, detalhes, histórico, cancelamento e exportação CSV |
 | `/admin/agenda` | Agenda semanal por espaço (disponibilidade + reservas) e criação de reserva interna |
 | `/admin/espacos` | Cadastro de espaços, ativar/desativar, equipamentos e janelas de disponibilidade |
-| `/admin/solicitantes` | Pessoas físicas e empresas que já reservaram, com totais |
+| `/admin/solicitantes` | Solicitantes (e-mail, CPF/CNPJ, totais), empresas com dados cadastrais e equipe (admin/recepção) |
 | `/admin/relatorios` | Ocupação, uso por mês, horários de pico, perfil dos solicitantes, CSV e impressão |
 
 ## Organização do código

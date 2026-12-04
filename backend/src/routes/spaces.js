@@ -7,11 +7,22 @@ const router = Router();
 
 router.use(authenticate);
 
+// Equipamentos de cada espaço em JSON, com id (o ADMIN precisa do id para excluir).
+// Mantém os campos name e quantity da vw_catalogo_espacos.
+const EQUIPAMENTOS_SQL = `
+  COALESCE(
+    (SELECT jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'quantity', e.quantity, 'notes', e.notes)
+                      ORDER BY e.name)
+     FROM space_equipment e
+     WHERE e.space_id = s.id),
+    '[]'::jsonb
+  ) AS equipamentos`;
+
 router.get("/", async (req, res) => {
   try {
     const showAll = req.query.all === "true" && req.user.role === "ADMIN";
     const result = showAll
-      ? await pool.query("SELECT * FROM spaces ORDER BY name")
+      ? await pool.query(`SELECT s.*, ${EQUIPAMENTOS_SQL} FROM spaces s ORDER BY s.name`)
       : await pool.query("SELECT * FROM vw_catalogo_espacos ORDER BY name");
     res.json(result.rows);
   } catch (error) {
@@ -21,7 +32,15 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   try {
-    const space = await pool.query("SELECT * FROM vw_catalogo_espacos WHERE id = $1", [req.params.id]);
+    // ADMIN enxerga também espaços desativados; os demais só os ativos.
+    const isAdmin = req.user.role === "ADMIN";
+    const space = await pool.query(
+      `SELECT s.id, s.name, s.type, s.capacity, s.description, s.terms_of_use, s.is_active,
+              ${EQUIPAMENTOS_SQL}
+       FROM spaces s
+       WHERE s.id = $1 AND ($2 OR s.is_active)`,
+      [req.params.id, isAdmin]
+    );
 
     if (!space.rows[0]) {
       return res.status(404).json({ error: "Espaço não encontrado" });

@@ -3,9 +3,19 @@
 import { useCallback, useMemo, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Alert, ChipGroup, EmptyState, ErrorBlock, LoadingBlock, SearchInput, Tag } from "@/components/ui";
-import { formatHours, formatPercent, initials, normalize, toNumber } from "@/lib/format";
-import type { ReportResponse, RequesterRow } from "@/lib/types";
+import {
+  formatDate,
+  formatDocument,
+  formatHours,
+  formatPercent,
+  initials,
+  normalize,
+  ROLE_LABEL,
+  toNumber,
+} from "@/lib/format";
+import type { CompanyRow, ReportResponse, RequesterRow, UserListRow } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { CompanyModal } from "./CompanyModal";
 import { RequesterBookingsModal } from "./RequesterBookingsModal";
 import styles from "./page.module.css";
 
@@ -13,7 +23,7 @@ import styles from "./page.module.css";
 // mas a rota exige start/end; usamos um intervalo bem amplo.
 const REPORT_PATH = "/reports?start=2000-01-01&end=2100-01-01";
 
-type View = "pessoas" | "empresas";
+type View = "pessoas" | "empresas" | "equipe";
 type TypeFilter = "todos" | "EMPRESA" | "PESSOA_FISICA";
 type SortKey = "total" | "aprovadas" | "recusadas" | "canceladas" | "pendentes" | "horas" | "taxa";
 type Sort = { key: SortKey; dir: "asc" | "desc" };
@@ -37,6 +47,8 @@ type Person = {
 type CompanyGroup = {
   id: number;
   name: string;
+  /** Dados cadastrais (vêm de GET /companies). */
+  info?: CompanyRow;
   users: number;
   total: number;
   aprovadas: number;
@@ -112,18 +124,50 @@ function Metric({ icon, tone, label, value }: { icon: IconName; tone: string; la
 }
 
 export default function SolicitantesPage() {
-  const { data, error, loading, reload } = useApi<ReportResponse>(REPORT_PATH);
+  const { data, error, loading, reload: reloadReport } = useApi<ReportResponse>(REPORT_PATH);
+  // Dados cadastrais (rotas GET /users e GET /companies, só ADMIN).
+  const usersApi = useApi<UserListRow[]>("/users");
+  const companiesApi = useApi<CompanyRow[]>("/companies");
+  const reloadUsers = usersApi.reload;
+  const reloadCompanies = companiesApi.reload;
+  const reload = useCallback(() => {
+    reloadReport();
+    reloadUsers();
+    reloadCompanies();
+  }, [reloadReport, reloadUsers, reloadCompanies]);
 
   const [view, setView] = useState<View>("pessoas");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("todos");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<Sort>({ key: "total", dir: "desc" });
   const [selected, setSelected] = useState<RequesterRow | null>(null);
+  const [selectedCompany, setSelectedCompany] = useState<number | null>(null);
 
   const closeModal = useCallback(() => setSelected(null), []);
+  const closeCompanyModal = useCallback(() => setSelectedCompany(null), []);
 
   const people = useMemo(() => (data?.requesters ?? []).map(toPerson), [data]);
-  const companies = useMemo(() => groupByCompany(people), [people]);
+  const usersById = useMemo(() => new Map((usersApi.data ?? []).map((u) => [u.id, u])), [usersApi.data]);
+  const staff = useMemo(() => (usersApi.data ?? []).filter((u) => u.role !== "CLIENT"), [usersApi.data]);
+
+  // Empresas: cadastro completo de GET /companies + horas aprovadas do relatório.
+  // Se a rota não existir (API antiga), agrupa a partir dos solicitantes.
+  const companies = useMemo(() => {
+    const grouped = groupByCompany(people);
+    if (!companiesApi.data) return grouped;
+    const hoursById = new Map(grouped.map((g) => [g.id, g.horas]));
+    return companiesApi.data.map(
+      (c): CompanyGroup => ({
+        id: c.id,
+        name: c.trade_name || c.corporate_name,
+        info: c,
+        users: c.total_usuarios,
+        total: c.total_reservas,
+        aprovadas: c.aprovadas,
+        horas: hoursById.get(c.id) ?? 0,
+      }),
+    );
+  }, [people, companiesApi.data]);
 
   // Números do topo.
   const totals = useMemo(
@@ -162,15 +206,18 @@ export default function SolicitantesPage() {
   if (loading && !data) return <LoadingBlock label="Carregando solicitantes..." />;
   if (error && !data) return <ErrorBlock message={error} onRetry={reload} />;
 
+  const extraError = (!usersApi.data && usersApi.error) || (!companiesApi.data && companiesApi.error);
+
   const companyCount = people.filter((p) => p.isCompany).length;
 
   return (
     <>
-      <Alert tone="info">
-        O cadastro e a edição de empresas e usuários dependem de rotas que a API ainda não tem (ex.:{" "}
-        <code>GET /users</code>, <code>GET /companies</code>). Por enquanto, esta tela mostra quem já se cadastrou e
-        o histórico de reservas de cada um.
-      </Alert>
+      {extraError && (
+        <Alert tone="warn">
+          Não foi possível carregar os dados cadastrais de usuários e empresas ({extraError}). Mostrando apenas o
+          resumo de reservas.
+        </Alert>
+      )}
 
       {error && (
         <Alert tone="error">
@@ -193,6 +240,7 @@ export default function SolicitantesPage() {
           options={[
             { value: "pessoas", label: "Por solicitante", count: people.length },
             { value: "empresas", label: "Por empresa", count: companies.length },
+            ...(usersApi.data ? [{ value: "equipe" as View, label: "Equipe", count: staff.length }] : []),
           ]}
         />
         <div className="toolbar-spacer" />
@@ -275,11 +323,18 @@ export default function SolicitantesPage() {
                             <span className="small-avatar">{initials(p.name)}</span>
                             <span>
                               <strong>{p.name}</strong>
-                              <span className="cell-sub">Ver reservas</span>
+                              <span className="cell-sub">
+                                {usersById.get(p.raw.user_id)?.email ?? "Ver reservas"}
+                              </span>
                             </span>
                           </button>
                         </td>
-                        <td>{p.isCompany ? (p.company ?? "—") : <span className="muted">Pessoa física</span>}</td>
+                        <td>
+                          {p.isCompany ? (p.company ?? "—") : <span className="muted">Pessoa física</span>}
+                          {usersById.get(p.raw.user_id)?.cpf_cnpj && (
+                            <span className="cell-sub">{formatDocument(usersById.get(p.raw.user_id)?.cpf_cnpj)}</span>
+                          )}
+                        </td>
                         <td>
                           {p.isCompany ? <Tag tone="blue">Empresa</Tag> : <Tag tone="gray">Pessoa física</Tag>}
                         </td>
@@ -298,7 +353,7 @@ export default function SolicitantesPage() {
             )}
           </section>
         </>
-      ) : (
+      ) : view === "empresas" ? (
         <section className="panel">
           {companies.length === 0 ? (
             <EmptyState
@@ -312,6 +367,8 @@ export default function SolicitantesPage() {
                 <thead>
                   <tr>
                     <th>Empresa</th>
+                    {companiesApi.data && <th>CNPJ</th>}
+                    {companiesApi.data && <th>Responsável legal</th>}
                     <th className="num">Usuários</th>
                     <th className="num">Total de reservas</th>
                     <th className="num">Aprovadas</th>
@@ -322,8 +379,29 @@ export default function SolicitantesPage() {
                   {companies.map((c) => (
                     <tr key={c.id}>
                       <td>
-                        <span className="cell-main">{c.name}</span>
+                        {c.info ? (
+                          <button
+                            type="button"
+                            className={styles.personButton}
+                            onClick={() => setSelectedCompany(c.id)}
+                            aria-label={`Ver dados da empresa ${c.name}`}
+                          >
+                            <span>
+                              <strong>{c.name}</strong>
+                              <span className="cell-sub">{c.info.corporate_name}</span>
+                            </span>
+                          </button>
+                        ) : (
+                          <span className="cell-main">{c.name}</span>
+                        )}
                       </td>
+                      {c.info && <td>{formatDocument(c.info.cnpj)}</td>}
+                      {c.info && (
+                        <td>
+                          {c.info.legal_rep_name}
+                          {c.info.phone && <span className="cell-sub">{c.info.phone}</span>}
+                        </td>
+                      )}
                       <td className="num">{c.users}</td>
                       <td className="num">{c.total}</td>
                       <td className="num">{c.aprovadas}</td>
@@ -335,9 +413,46 @@ export default function SolicitantesPage() {
             </div>
           )}
         </section>
+      ) : (
+        <section className="panel">
+          {staff.length === 0 ? (
+            <EmptyState icon="users" title="Nenhum usuário da equipe" />
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Perfil</th>
+                    <th>Desde</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {staff.map((u) => (
+                    <tr key={u.id}>
+                      <td>
+                        <span className={styles.personButton}>
+                          <span className="small-avatar">{initials(u.name)}</span>
+                          <strong>{u.name}</strong>
+                        </span>
+                      </td>
+                      <td>{u.email}</td>
+                      <td>
+                        <Tag tone={u.role === "ADMIN" ? "blue" : "gray"}>{ROLE_LABEL[u.role]}</Tag>
+                      </td>
+                      <td>{formatDate(u.created_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
 
       {selected && <RequesterBookingsModal requester={selected} onClose={closeModal} />}
+      {selectedCompany !== null && <CompanyModal companyId={selectedCompany} onClose={closeCompanyModal} />}
     </>
   );
 }

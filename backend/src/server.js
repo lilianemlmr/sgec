@@ -5,6 +5,8 @@ import authRoutes from "./routes/auth.js";
 import spaceRoutes from "./routes/spaces.js";
 import bookingRoutes from "./routes/bookings.js";
 import reportRoutes from "./routes/reports.js";
+import userRoutes from "./routes/users.js";
+import companyRoutes from "./routes/companies.js";
 
 const app = express();
 
@@ -15,6 +17,8 @@ app.use("/auth", authRoutes);
 app.use("/spaces", spaceRoutes);
 app.use("/bookings", bookingRoutes);
 app.use("/reports", reportRoutes);
+app.use("/users", userRoutes);
+app.use("/companies", companyRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
