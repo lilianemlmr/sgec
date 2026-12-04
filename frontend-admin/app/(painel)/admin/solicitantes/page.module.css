@@ -1,0 +1,67 @@
+/* Quatro métricas lado a lado (o padrão global tem três colunas). */
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Cabeçalho de coluna clicável para ordenar. */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover,
+.sortActive {
+  color: var(--text);
+}
+
+.sortArrow {
+  min-width: 10px;
+  font-size: 10px;
+}
+
+/* Nome do solicitante como botão que abre o modal. */
+.personButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.personButton:hover strong,
+.personButton:focus-visible strong {
+  text-decoration: underline;
+}
+
+.modalSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,171 @@
+/* Estilos específicos da tela "Todas as reservas". */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.filters :global(.field) {
+  width: 160px;
+}
+
+.spaceField {
+  width: 220px !important;
+}
+
+/* Cabeçalho clicável para ordenar */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  color: var(--text);
+}
+
+.sortArrow {
+  font-size: 12px;
+}
+
+/* Rodapé da tabela com a paginação */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 12px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pageButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Linha do tempo do histórico */
+.sectionTitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  position: relative;
+  padding: 0 0 14px 22px;
+  font-size: 13px;
+}
+
+/* traço vertical ligando os eventos */
+.timelineItem::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--line);
+}
+
+.timelineItem:last-child::before {
+  display: none;
+}
+
+.timelineDot {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #4967a9;
+}
+
+.dot-PENDING { background: var(--orange); }
+.dot-APPROVED { background: var(--green); }
+.dot-REJECTED { background: var(--red); }
+.dot-CANCELLED { background: #9ca3af; }
+
+.timelineHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.timelineArrow {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.timelineMeta {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timelineReason {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.actionBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  background: #fafbfc;
+}
+
+.preWrap {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .filters :global(.field),
+  .spaceField {
+    width: 100% !important;
+  }
+
+  .filters > * {
+    flex: 1 1 100%;
+  }
+
+  .pagination {
+    padding: 12px;
+  }
+}
+
+/* Texto só para leitores de tela */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

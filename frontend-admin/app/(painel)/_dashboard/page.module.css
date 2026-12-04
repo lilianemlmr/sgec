@@ -1,0 +1,187 @@
+/* Ajustes da Visão geral sobre as classes globais (app/globals.css).
+   "section.x" deixa o seletor mais forte que a classe global, sem depender da ordem dos arquivos. */
+
+/* A .page-content já tem espaçamento: reduz o respiro da saudação. */
+section.welcome {
+  padding: 0 0 4px;
+}
+
+/* 4 métricas lado a lado (o global tem 3 colunas). */
+section.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metricValue {
+  font-variant-numeric: tabular-nums;
+}
+
+/* O .dashboard-grid global tem margin-top; aqui o gap da página já separa. */
+section.grid {
+  margin-top: 0;
+}
+
+/* Segunda linha: "Hoje" e "Ocupação por espaço" com a mesma largura. */
+section.gridEven {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.panelLink {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* Lista "Próximas reservas": nomes longos cortam com reticências em vez de empurrar as colunas. */
+.person,
+.person > div {
+  min-width: 0;
+}
+
+.person strong,
+.person span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person :global(.small-avatar) {
+  flex: none;
+}
+
+/* Ícone de atalho no fim de cada linha da lista de reservas. */
+.rowLink {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.rowLink:hover {
+  background: #f0f2f6;
+  color: var(--text);
+}
+
+/* Lista do painel "Hoje". */
+.todayList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 20px;
+  list-style: none;
+}
+
+.todayItem {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.todayItem:last-child {
+  border-bottom: 0;
+}
+
+.todayTime {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.todayInfo strong,
+.todayInfo span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todayInfo strong {
+  font-size: 13px;
+}
+
+.todayInfo span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Barras de ocupação por espaço. */
+.occupancyList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 20px;
+  list-style: none;
+}
+
+.occupancyHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+
+.occupancyName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.occupancyHead strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.occupancySub {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  section.metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  section.gridEven {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  section.metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .todayItem {
+    grid-template-columns: 82px minmax(0, 1fr);
+    padding: 10px 0;
+  }
+
+  .todayItem > :last-child {
+    grid-column: 2;
+  }
+
+  /* No celular o global esconde data e status da linha; aqui a data volta, abaixo do nome. */
+  div.upcomingRow time.when {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0 0 0 48px;
+  }
+
+  div.upcomingRow .person {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  div.upcomingRow > a {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
