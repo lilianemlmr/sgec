@@ -1,0 +1,249 @@
+/* Estilos específicos da tela de Aprovações (o resto vem de app/globals.css). */
+
+.summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Lista de cards de solicitação */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 16px;
+}
+
+.selected {
+  border-color: #8da6e8;
+  box-shadow: 0 0 0 3px rgb(141 166 232 / 20%);
+}
+
+.headerMain {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.headerMain > div {
+  min-width: 0;
+}
+
+.headerMain input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+.spaceType {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.person > span:first-child {
+  width: 34px;
+  height: 34px;
+  font-size: 11px;
+}
+
+.person strong {
+  display: block;
+  font-size: 13px;
+}
+
+.person small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.info dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Textos longos sem espaço (nomes, e-mails, observações) não estouram o card. */
+.headerMain h3,
+.person strong {
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #f6f8fb;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.noNotes {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+/* Modal de recusa */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.suggestionLabel {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.modalStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Linha do tempo do histórico */
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: 2px;
+  background: var(--line);
+}
+
+.timelineItem {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.timelineItem:last-child {
+  padding-bottom: 0;
+}
+
+.timelineItem::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -21px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.timelineHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.timelineMeta {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timelineReason {
+  margin: 6px 0 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #f6f8fb;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fieldError {
+  margin: -6px 0 0;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .info {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .info dd {
+    margin-bottom: 6px;
+  }
+
+  .actions > button {
+    flex: 1 1 auto;
+  }
+
+  .bulkBar {
+    width: 100%;
+  }
+
+  .bulkBar > button {
+    flex: 1;
+  }
+}
