@@ -21,7 +21,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** Modal "Gerenciar": equipamentos e janelas de disponibilidade de um espaço ativo. */
+/** Modal "Gerenciar": equipamentos e janelas de disponibilidade de um espaço. */
 export function ManageSpaceModal({
   space,
   createdEquipment,
@@ -107,12 +107,11 @@ function EquipmentTab({
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  // GET /spaces/:id não envia o id do equipamento. Ligamos cada linha a um
-  // equipamento criado nesta sessão pelo nome (o banco não deixa repetir o
-  // nome no mesmo espaço) para poder excluir.
+  // GET /spaces/:id envia o id de cada equipamento. Se a API for de uma versão
+  // antiga (sem id), usamos o id dos equipamentos criados nesta tela, pelo nome.
   const rows: EquipmentRow[] = equipment.map((item) => {
     const match = createdEquipment.find((created) => created.name === item.name);
-    return { key: item.name, name: item.name, quantity: item.quantity, id: match?.id ?? null };
+    return { key: item.name, name: item.name, quantity: item.quantity, id: item.id ?? match?.id ?? null };
   });
 
   async function handleAdd(event: FormEvent) {
@@ -169,11 +168,6 @@ function EquipmentTab({
 
   return (
     <div className={styles.tabBody}>
-      <Alert tone="info">
-        A API ainda não envia o identificador dos equipamentos já cadastrados. Por isso só é possível excluir
-        os equipamentos adicionados agora, nesta tela.
-      </Alert>
-
       {rows.length === 0 ? (
         <EmptyState icon="tool" title="Nenhum equipamento cadastrado" description="Use o formulário abaixo para adicionar." />
       ) : (
@@ -198,7 +192,7 @@ function EquipmentTab({
                       disabled={row.id === null || deletingId !== null}
                       title={
                         row.id === null
-                          ? "Não é possível excluir: a API ainda não envia o id deste equipamento."
+                          ? "Não é possível excluir: a API não enviou o id deste equipamento."
                           : "Excluir equipamento"
                       }
                       onClick={() => handleDelete(row)}

@@ -177,19 +177,14 @@ export default function EspacosPage() {
 
               <p className={styles.description}>{space.description || "Sem descrição."}</p>
               {!space.is_active && (
-                <p className={styles.inactiveHint}>Reative o espaço para gerenciar equipamentos e horários.</p>
+                <p className={styles.inactiveHint}>Desativado: não aparece no catálogo dos solicitantes.</p>
               )}
 
               <div className="card-footer">
                 <button
                   className="btn btn-secondary btn-sm"
                   type="button"
-                  disabled={!space.is_active}
-                  title={
-                    space.is_active
-                      ? "Equipamentos e horários de funcionamento"
-                      : "Reative o espaço para gerenciar equipamentos e horários"
-                  }
+                  title="Equipamentos e horários de funcionamento"
                   onClick={() => setDialog({ kind: "manage", space })}
                 >
                   <Icon name="tool" />
