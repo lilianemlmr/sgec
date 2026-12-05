@@ -6,12 +6,15 @@ import Catalogo from './pages/solicitante/Catalogo';
 import Calendario from './pages/solicitante/Calendario';
 import Reserva from './pages/solicitante/Reserva';
 import MeusAgendamentos from './pages/solicitante/MeusAgendamentos';
+import GerenciarReservas from './pages/admin/GerenciarReservas';
+import Relatorios from './pages/admin/Relatorios';
 import Navbar from './components/Navbar';
 import { api } from './services/api';
 import './styles/solicitante.css';
 
 function App() {
   const [pagina, setPagina] = useState('login');
+
   const [usuario, setUsuario] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('usuario')) || null;
@@ -116,11 +119,7 @@ function App() {
 
   if (!usuario) {
     if (pagina === 'cadastro') {
-      return (
-        <Cadastro
-          voltarLogin={() => setPagina('login')}
-        />
-      );
+      return <Cadastro voltarLogin={() => setPagina('login')} />;
     }
 
     return (
@@ -136,6 +135,7 @@ function App() {
       <Navbar
         navegar={setPagina}
         sair={sair}
+        usuario={usuario}
       />
 
       {pagina === 'catalogo' && (
@@ -175,6 +175,14 @@ function App() {
           cancelar={cancelarReserva}
           carregando={carregandoReservas}
         />
+      )}
+
+      {pagina === 'admin' && usuario.role === 'ADMIN' && (
+        <GerenciarReservas />
+      )}
+
+      {pagina === 'relatorios' && usuario.role === 'ADMIN' && (
+        <Relatorios />
       )}
     </>
   );
