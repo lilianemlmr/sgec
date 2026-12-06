@@ -15,9 +15,9 @@ export const CORES_STATUS = {
 };
 
 export const TIPOS_ESPACO = {
-  COWORKING: { nome: 'Coworking', icone: 'briefcase', cor: 'blue' },
-  LAB: { nome: 'Laboratório', icone: 'flask', cor: 'green' },
-  MEETING_ROOM: { nome: 'Sala de reunião', icone: 'presentation', cor: 'orange' }
+  COWORKING: { nome: 'Coworking', icone: 'briefcase', cor: 'orange' },
+  LAB: { nome: 'Laboratório', icone: 'flask', cor: 'blue' },
+  MEETING_ROOM: { nome: 'Sala de reunião', icone: 'presentation', cor: 'red' }
 };
 
 export const NOMES_MESES = [
@@ -31,7 +31,6 @@ export function formatarData(valor) {
   return new Date(valor).toLocaleDateString('pt-BR', { timeZone: FUSO });
 }
 
-
 export function formatarHora(valor) {
   return new Date(valor).toLocaleTimeString('pt-BR', {
     timeZone: FUSO,
@@ -40,13 +39,11 @@ export function formatarHora(valor) {
   });
 }
 
-
 export function formatarDataCurta(valor) {
   return new Date(valor)
     .toLocaleDateString('pt-BR', { timeZone: FUSO, day: '2-digit', month: 'short' })
     .replace('.', '');
 }
-
 
 export function formatarDataLonga(valor) {
   const texto = new Date(valor).toLocaleDateString('pt-BR', {
@@ -58,11 +55,9 @@ export function formatarDataLonga(valor) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-
 export function dataLocal(valor) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO }).format(new Date(valor));
 }
-
 
 export function horaLocal(valor) {
   return new Intl.DateTimeFormat('en-GB', {
@@ -82,7 +77,6 @@ export function iniciais(nome = '') {
     .join('');
 }
 
-/** Formata CPF (11 dígitos) ou CNPJ (14 dígitos) com pontuação. */
 export function formatarDocumento(documento) {
   if (!documento) return '—';
   if (documento.length === 11) {
@@ -94,7 +88,6 @@ export function formatarDocumento(documento) {
   return documento;
 }
 
-/** Separa a finalidade e os participantes gravados nas observações da reserva. */
 export function separarObservacoes(notes) {
   if (!notes) return {};
 

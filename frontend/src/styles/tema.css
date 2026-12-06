@@ -1,0 +1,176 @@
+/* ---------- Cores e fonte da ABADEUS ---------- */
+
+:root {
+  --abadeus-vermelho: #d9475a;
+  --abadeus-laranja: #f0a040;
+  --abadeus-azul: #236786;
+  --acao: #c23a4d;
+  --acao-suave: #fdecee;
+}
+
+body {
+  font-family: "Nunito", Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Marca ---------- */
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  padding: 3px;
+}
+
+.login-logo {
+  width: 190px;
+  align-self: center;
+  margin-bottom: 6px;
+}
+
+.login-card h1,
+.login-subtitle {
+  text-align: center;
+}
+
+/* ---------- Menu e topo ---------- */
+
+.sidebar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--abadeus-vermelho), var(--abadeus-laranja), var(--abadeus-azul));
+}
+
+.nav-item.active {
+  box-shadow: inset 3px 0 0 var(--abadeus-laranja);
+}
+
+.topbar-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Cards ---------- */
+
+.metric-card,
+.panel,
+.card {
+  border-color: #d8dee7;
+  box-shadow: 0 1px 3px rgb(16 24 40 / 6%), 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+.metric-card {
+  border-top: 3px solid var(--abadeus-laranja);
+}
+
+.metric-card:nth-child(2) {
+  border-top-color: var(--green);
+}
+
+.metric-card:nth-child(3) {
+  border-top-color: var(--abadeus-azul);
+}
+
+body .metric-icon.blue {
+  background: #e8f2f7;
+  color: var(--abadeus-azul);
+}
+
+.account-header {
+  position: relative;
+  overflow: hidden;
+}
+
+.account-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--abadeus-vermelho), var(--abadeus-laranja), var(--abadeus-azul));
+}
+
+/* ---------- Tabela de reservas ---------- */
+
+.data-table tr.linha-pending td:first-child {
+  box-shadow: inset 3px 0 0 #d98a3d;
+}
+
+.data-table tr.linha-approved td:first-child {
+  box-shadow: inset 3px 0 0 var(--green);
+}
+
+.data-table tr.linha-rejected td:first-child {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.data-table tr.linha-cancelled td:first-child {
+  box-shadow: inset 3px 0 0 #c3c9d4;
+}
+
+/* ---------- Cores por tipo de espaço ---------- */
+
+body .space-cover.orange {
+  background: linear-gradient(135deg, #fff5e8, #fde4c4);
+  color: #c97a1c;
+}
+
+body .space-cover.blue {
+  background: linear-gradient(135deg, #e8f2f7, #cfe3ec);
+  color: var(--abadeus-azul);
+}
+
+body .space-cover.red {
+  background: linear-gradient(135deg, #fdecee, #f8d3d8);
+  color: var(--abadeus-vermelho);
+}
+
+body .space-avatar.orange,
+.status.orange {
+  background: #fff5e8;
+  color: #b56c14;
+}
+
+body .space-avatar.blue,
+.status.blue {
+  background: #e8f2f7;
+  color: var(--abadeus-azul);
+}
+
+body .space-avatar.red {
+  background: #fdecee;
+  color: #b83246;
+}
+
+.space-cover .status.red {
+  color: #b83246;
+}
+
+/* ---------- Links e filtros ---------- */
+
+.text-button,
+.btn-ghost,
+body .terms summary {
+  color: var(--acao);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--acao-suave);
+}
+
+.chip-active,
+.chip-active:hover {
+  background: var(--acao-suave);
+  color: var(--acao);
+}
+
+.chip-active .chip-count {
+  background: #f8d3d8;
+}

@@ -77,13 +77,7 @@ function Cadastro({ voltarLogin }) {
   return (
     <div className="login-page">
       <form className="login-card login-card-wide" onSubmit={cadastrar}>
-        <div className="brand login-brand">
-          <div className="brand-mark">S</div>
-          <div>
-            <strong>SGEC</strong>
-            <span>Portal do solicitante</span>
-          </div>
-        </div>
+        <img className="login-logo" src="/abadeus-logo.png" alt="ABADEUS Centro de Inovação Social" />
 
         <h1>Criar conta</h1>
         <p className="login-subtitle">Cadastre-se como pessoa física ou como empresa.</p>

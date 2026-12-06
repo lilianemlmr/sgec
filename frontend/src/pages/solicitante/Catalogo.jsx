@@ -25,13 +25,6 @@ function Catalogo({ aoEscolher }) {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <h2>Escolha um espaço</h2>
-          <p>Veja a capacidade, os equipamentos e as regras de uso antes de reservar.</p>
-        </div>
-      </div>
-
       <div className="toolbar">
         <div className="chip-group" role="tablist" aria-label="Filtrar por tipo">
           {FILTROS.map((opcao) => {

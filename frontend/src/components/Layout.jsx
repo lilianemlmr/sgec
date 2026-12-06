@@ -8,7 +8,7 @@ const MENU = [
     pagina: 'espacos',
     nome: 'Espaços',
     icone: 'building',
-    titulo: 'Espaços disponíveis',
+    titulo: 'Espaços',
     grupo: ['espacos', 'agenda', 'reserva']
   },
   {
@@ -21,6 +21,11 @@ const MENU = [
   { pagina: 'conta', nome: 'Minha conta', icone: 'user', titulo: 'Minha conta', grupo: ['conta'] }
 ];
 
+const SUBTITULOS = {
+  inicio: 'Bem-vindo(a) de volta',
+  espacos: 'Escolha um espaço para ver os horários livres'
+};
+
 const TITULOS = {
   agenda: 'Agenda do espaço',
   reserva: 'Solicitar reserva',
@@ -32,7 +37,10 @@ function Layout({ usuario, paginaAtual, navegar, sair, avisos, children }) {
   const [perfilAberto, setPerfilAberto] = useState(false);
 
   const itemAtual = MENU.find((item) => item.grupo.includes(paginaAtual));
-  const titulo = TITULOS[paginaAtual] || itemAtual?.titulo || 'SGEC';
+  const ehInicio = paginaAtual === 'inicio';
+  const titulo = ehInicio
+    ? `Olá, ${usuario.name.split(' ')[0]}!`
+    : TITULOS[paginaAtual] || itemAtual?.titulo || 'ABADEUS';
 
   function irPara(pagina) {
     setMenuAberto(false);
@@ -44,10 +52,10 @@ function Layout({ usuario, paginaAtual, navegar, sair, avisos, children }) {
       <div className="app-shell">
         <aside className={`sidebar ${menuAberto ? 'sidebar-open' : ''}`}>
           <div className="brand">
-            <div className="brand-mark">S</div>
+            <img className="brand-logo" src="/abadeus-simbolo.png" alt="" />
             <div>
-              <strong>SGEC</strong>
-              <span>Portal do solicitante</span>
+              <strong>ABADEUS</strong>
+              <span>Gestão de Espaços</span>
             </div>
           </div>
 
@@ -118,8 +126,8 @@ function Layout({ usuario, paginaAtual, navegar, sair, avisos, children }) {
             </button>
 
             <div>
-              <p className="eyebrow">Portal do solicitante</p>
               <h1>{titulo}</h1>
+              {SUBTITULOS[paginaAtual] && <p className="topbar-subtitle">{SUBTITULOS[paginaAtual]}</p>}
             </div>
 
             <div className="topbar-actions">

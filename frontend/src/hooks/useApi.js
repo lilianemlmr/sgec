@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api';
 
-// Busca dados da API quando a tela abre.
-// Uso: const espacos = useApi('/spaces');
-//      espacos.dados, espacos.carregando, espacos.erro, espacos.recarregar()
-
 export function useApi(caminho) {
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(true);
