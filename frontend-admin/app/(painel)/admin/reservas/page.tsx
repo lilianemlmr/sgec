@@ -124,28 +124,6 @@ export default function ReservasPage() {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <h2>Histórico completo</h2>
-          <p>Consulte, filtre e exporte todas as reservas feitas nos espaços.</p>
-        </div>
-        <div className="toolbar">
-          <button className="btn btn-secondary" type="button" disabled={bookings.loading} onClick={bookings.reload}>
-            <Icon name="refresh" />
-            {bookings.loading ? "Atualizando..." : "Atualizar"}
-          </button>
-          <button
-            className="btn btn-primary"
-            type="button"
-            disabled={rows.length === 0}
-            onClick={() => downloadBookingsCsv(rows)}
-          >
-            <Icon name="download" />
-            Exportar CSV
-          </button>
-        </div>
-      </div>
-
       {bookings.error && <Alert tone="error">Não foi possível atualizar a lista: {bookings.error}</Alert>}
 
       <div className="toolbar">
@@ -192,6 +170,27 @@ export default function ReservasPage() {
             <h3>
               {rows.length} {rows.length === 1 ? "reserva encontrada" : "reservas encontradas"}
             </h3>
+          </div>
+          <div className="toolbar">
+            <button
+              className="btn btn-secondary btn-sm"
+              type="button"
+              disabled={bookings.loading}
+              onClick={bookings.reload}
+              title="Atualizar lista"
+              aria-label="Atualizar lista"
+            >
+              <Icon name="refresh" />
+            </button>
+            <button
+              className="btn btn-secondary btn-sm"
+              type="button"
+              disabled={rows.length === 0}
+              onClick={() => downloadBookingsCsv(rows)}
+            >
+              <Icon name="download" />
+              Exportar CSV
+            </button>
           </div>
         </div>
 

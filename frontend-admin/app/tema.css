@@ -1,0 +1,141 @@
+/* ---------- Cores e fonte da ABADEUS ---------- */
+
+:root {
+  --abadeus-vermelho: #d9475a;
+  --abadeus-laranja: #f0a040;
+  --abadeus-azul: #236786;
+  --acao: #c23a4d;
+  --acao-suave: #fdecee;
+}
+
+body {
+  font-family: "Nunito", Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Marca ---------- */
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  padding: 3px;
+}
+
+.login-logo {
+  width: 190px;
+  align-self: center;
+  margin-bottom: 6px;
+}
+
+.login-card h1,
+.login-subtitle {
+  text-align: center;
+}
+
+/* ---------- Menu e topo ---------- */
+
+.sidebar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--abadeus-vermelho), var(--abadeus-laranja), var(--abadeus-azul));
+}
+
+.nav-item.active {
+  box-shadow: inset 3px 0 0 var(--abadeus-laranja);
+}
+
+.topbar {
+  height: 112px;
+  padding-top: 12px;
+  border-bottom: 0;
+}
+
+.topbar h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  color: #111827;
+}
+
+.topbar-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page-content {
+  padding-top: 4px;
+}
+
+/* ---------- Cards ---------- */
+
+.metric-card,
+.panel,
+.card {
+  border-color: #d8dee7;
+  box-shadow: 0 1px 3px rgb(16 24 40 / 6%), 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+.metric-card {
+  border-top: 3px solid var(--abadeus-laranja);
+}
+
+.metric-card:nth-child(2) {
+  border-top-color: var(--green);
+}
+
+.metric-card:nth-child(3) {
+  border-top-color: var(--abadeus-azul);
+}
+
+.metric-card:nth-child(4) {
+  border-top-color: var(--abadeus-vermelho);
+}
+
+/* ---------- Topo das páginas ---------- */
+
+.page-intro > :last-child {
+  margin-left: auto;
+}
+
+.so-impressao {
+  display: none;
+}
+
+@media print {
+  .so-impressao {
+    display: block;
+  }
+}
+
+/* ---------- Links, botões e filtros ---------- */
+
+.text-button {
+  color: var(--acao);
+}
+
+.new-button {
+  gap: 8px;
+}
+
+.new-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.chip-active,
+.chip-active:hover {
+  background: #e3eff5;
+  color: var(--abadeus-azul);
+}
+
+.chip-active .chip-count {
+  background: #cfe3ec;
+  color: var(--abadeus-azul);
+}
