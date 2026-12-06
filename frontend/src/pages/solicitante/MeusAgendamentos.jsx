@@ -1,157 +1,103 @@
 import { useState } from 'react';
+import Icone from '../../components/Icone';
+import { Carregando, Erro, StatusReserva, Vazio } from '../../components/ui';
+import { useApi } from '../../hooks/useApi';
+import { TIPOS_ESPACO, formatarData, formatarHora } from '../../utils/formatacao';
 
-const NOMES_STATUS = {
-  PENDING: 'Pendente',
-  APPROVED: 'Aprovada',
-  REJECTED: 'Rejeitada',
-  CANCELLED: 'Cancelada'
-};
+function MeusAgendamentos({ abrirDetalhe }) {
+  const reservas = useApi('/bookings/me');
+  const [filtro, setFiltro] = useState('PROXIMAS');
 
-function formatarData(valor) {
-  return new Date(valor).toLocaleDateString('pt-BR', {
-    timeZone: 'America/Sao_Paulo'
-  });
-}
+  const agora = new Date();
+  const lista = reservas.dados || [];
 
-function formatarHorario(valor) {
-  return new Date(valor).toLocaleTimeString('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
+  const ativa = (reserva) =>
+    ['PENDING', 'APPROVED'].includes(reserva.status) && new Date(reserva.end_datetime) > agora;
 
-function separarObservacoes(notes) {
-  if (!notes) return {};
+  const FILTROS = [
+    { valor: 'PROXIMAS', nome: 'Próximas', regra: ativa },
+    { valor: 'PENDING', nome: 'Pendentes', regra: (r) => ativa(r) && r.status === 'PENDING' },
+    { valor: 'ENCERRADAS', nome: 'Encerradas', regra: (r) => !ativa(r) },
+    { valor: 'TODAS', nome: 'Todas', regra: () => true }
+  ];
 
-  const linhas = notes.split('\n');
-
-  const finalidade = linhas
-    .find((linha) => linha.startsWith('Finalidade:'))
-    ?.replace('Finalidade:', '')
-    .trim();
-
-  const participantes = linhas
-    .find((linha) => linha.startsWith('Participantes:'))
-    ?.replace('Participantes:', '')
-    .trim();
-
-  if (!finalidade && !participantes) {
-    return { outras: notes };
-  }
-
-  return { finalidade, participantes };
-}
-
-function MeusAgendamentos({ reservas, cancelar, carregando }) {
-  const [confirmandoId, setConfirmandoId] = useState(null);
+  const filtroAtual = FILTROS.find((item) => item.valor === filtro);
+  const visiveis = lista.filter(filtroAtual.regra);
 
   return (
-    <main className="catalogo">
-      <h1>Meus agendamentos</h1>
-      <p>Acompanhe e gerencie suas reservas.</p>
-
-      {carregando && (
-        <section className="agenda-card">
-          <p>Carregando seus agendamentos...</p>
-        </section>
-      )}
-
-      {!carregando && reservas.length === 0 && (
-        <section className="agenda-card">
-          <p>Você ainda não possui agendamentos.</p>
-        </section>
-      )}
-
-      <div className="lista-agendamentos">
-        {reservas.map((reserva) => {
-          const status = NOMES_STATUS[reserva.status] || reserva.status;
-          const observacoes = separarObservacoes(reserva.notes);
-          const podeCancelar = ['PENDING', 'APPROVED'].includes(reserva.status);
-
-          return (
-            <section className="agendamento-card" key={reserva.id}>
-              <div className="cabecalho-agendamento">
-                <h2>{reserva.space_name}</h2>
-                <span className={`status ${status.toLowerCase()}`}>
-                  {status}
-                </span>
-              </div>
-
-              <p>
-                <strong>Data:</strong> {formatarData(reserva.start_datetime)}
-              </p>
-
-              <p>
-                <strong>Horário:</strong>{' '}
-                {formatarHorario(reserva.start_datetime)} às{' '}
-                {formatarHorario(reserva.end_datetime)}
-              </p>
-
-              {observacoes.finalidade && (
-                <p>
-                  <strong>Finalidade:</strong> {observacoes.finalidade}
-                </p>
-              )}
-
-              {observacoes.participantes && (
-                <p>
-                  <strong>Participantes:</strong> {observacoes.participantes}
-                </p>
-              )}
-
-              {observacoes.outras && (
-                <p>
-                  <strong>Observações:</strong> {observacoes.outras}
-                </p>
-              )}
-
-              {reserva.status === 'REJECTED' && reserva.rejection_reason && (
-                <p>
-                  <strong>Motivo da recusa:</strong> {reserva.rejection_reason}
-                </p>
-              )}
-
-              {podeCancelar && confirmandoId !== reserva.id && (
-                <button
-                  className="botao-cancelar"
-                  onClick={() => setConfirmandoId(reserva.id)}
-                >
-                  Cancelar reserva
-                </button>
-              )}
-
-              {podeCancelar && confirmandoId === reserva.id && (
-                <div>
-                  <p>
-                    <strong>Tem certeza que deseja cancelar esta reserva?</strong>
-                  </p>
-
-                  <div className="acoes-agenda">
-                    <button
-                      className="botao-voltar"
-                      onClick={() => setConfirmandoId(null)}
-                    >
-                      Não
-                    </button>
-
-                    <button
-                      className="botao-cancelar"
-                      onClick={() => {
-                        setConfirmandoId(null);
-                        cancelar(reserva.id);
-                      }}
-                    >
-                      Sim, cancelar
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-          );
-        })}
+    <>
+      <div className="page-intro">
+        <div>
+          <h2>Suas reservas</h2>
+          <p>Acompanhe o status de cada pedido e veja o histórico de aprovação.</p>
+        </div>
       </div>
-    </main>
+
+      <div className="toolbar">
+        <div className="chip-group" role="tablist" aria-label="Filtrar reservas">
+          {FILTROS.map((opcao) => (
+            <button
+              key={opcao.valor}
+              type="button"
+              className={`chip ${filtro === opcao.valor ? 'chip-active' : ''}`}
+              onClick={() => setFiltro(opcao.valor)}
+            >
+              {opcao.nome}
+              <span className="chip-count">{lista.filter(opcao.regra).length}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="panel">
+        {reservas.carregando && <Carregando texto="Carregando suas reservas..." />}
+
+        {reservas.erro && <Erro mensagem={reservas.erro} tentarDeNovo={reservas.recarregar} />}
+
+        {!reservas.carregando && !reservas.erro && visiveis.length === 0 && (
+          <Vazio icone="bookings" titulo="Nenhuma reserva aqui" descricao="Troque o filtro ou faça uma nova reserva." />
+        )}
+
+        {!reservas.carregando && !reservas.erro && visiveis.length > 0 && (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Espaço</th>
+                  <th>Data</th>
+                  <th>Horário</th>
+                  <th>Status</th>
+                  <th className="actions" aria-label="Ações" />
+                </tr>
+              </thead>
+              <tbody>
+                {visiveis.map((reserva) => (
+                  <tr key={reserva.id}>
+                    <td>
+                      <span className="cell-main">{reserva.space_name}</span>
+                      <span className="cell-sub">{TIPOS_ESPACO[reserva.space_type]?.nome}</span>
+                    </td>
+                    <td>{formatarData(reserva.start_datetime)}</td>
+                    <td>
+                      {formatarHora(reserva.start_datetime)} às {formatarHora(reserva.end_datetime)}
+                    </td>
+                    <td>
+                      <StatusReserva status={reserva.status} />
+                    </td>
+                    <td className="actions">
+                      <button className="btn btn-secondary btn-sm" type="button" onClick={() => abrirDetalhe(reserva.id)}>
+                        Detalhes
+                        <Icone nome="chevronRight" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
 

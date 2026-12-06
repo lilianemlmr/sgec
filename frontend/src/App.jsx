@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Layout from './components/Layout';
 import Login from './pages/solicitante/Login';
 import Cadastro from './pages/solicitante/Cadastro';
+import Inicio from './pages/solicitante/Inicio';
 import Catalogo from './pages/solicitante/Catalogo';
 import Calendario from './pages/solicitante/Calendario';
 import Reserva from './pages/solicitante/Reserva';
 import MeusAgendamentos from './pages/solicitante/MeusAgendamentos';
-import Navbar from './components/Navbar';
-import Aviso from './components/Aviso';
-import { api } from './services/api';
+import DetalheReserva from './pages/solicitante/DetalheReserva';
+import MinhaConta from './pages/solicitante/MinhaConta';
 import './styles/solicitante.css';
 
 function lerUsuario() {
@@ -20,188 +21,142 @@ function lerUsuario() {
 
 function App() {
   const [usuario, setUsuario] = useState(lerUsuario);
-  const [pagina, setPagina] = useState(() => (lerUsuario() ? 'catalogo' : 'login'));
-  const [aviso, setAviso] = useState(null);
+  const [pagina, setPagina] = useState(() => (lerUsuario() ? 'inicio' : 'login'));
+  const [avisoLogin, setAvisoLogin] = useState(null);
+  const [avisos, setAvisos] = useState([]);
 
   const [espaco, setEspaco] = useState(null);
-  const [data, setData] = useState('');
-  const [horario, setHorario] = useState('');
-  const [reservas, setReservas] = useState([]);
-  const [carregandoReservas, setCarregandoReservas] = useState(false);
+  const [escolha, setEscolha] = useState(null);
+  const [reservaId, setReservaId] = useState(null);
 
-  function mostrarAviso(tipo, texto) {
-    setAviso({ tipo, texto });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  const mostrarAviso = useCallback((texto, tipo = 'success') => {
+    const id = Date.now() + Math.random();
+    setAvisos((lista) => [...lista, { id, texto, tipo }]);
+    window.setTimeout(() => {
+      setAvisos((lista) => lista.filter((aviso) => aviso.id !== id));
+    }, 4500);
+  }, []);
 
   function navegar(novaPagina) {
-    setAviso(null);
     setPagina(novaPagina);
+    window.scrollTo({ top: 0 });
   }
 
   function entrar(usuarioLogado) {
     setUsuario(usuarioLogado);
-    navegar('catalogo');
+    setAvisoLogin(null);
+    navegar('inicio');
   }
 
   function sair() {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
     setUsuario(null);
-    setReservas([]);
     setEspaco(null);
+    setEscolha(null);
+    setReservaId(null);
     navegar('login');
-  }
-
-  function voltarParaLogin(contaCriada) {
-    setPagina('login');
-    setAviso(
-      contaCriada
-        ? { tipo: 'sucesso', texto: 'Conta criada! Entre com seu e-mail e senha.' }
-        : null
-    );
   }
 
   useEffect(() => {
     function aoExpirarSessao() {
       setUsuario(null);
-      setReservas([]);
-      setEspaco(null);
       setPagina('login');
-      setAviso({ tipo: 'erro', texto: 'Sua sessão expirou. Entre novamente.' });
+      setAvisoLogin({ tipo: 'error', texto: 'Sua sessão expirou. Entre novamente.' });
     }
 
     window.addEventListener('sessao-expirada', aoExpirarSessao);
     return () => window.removeEventListener('sessao-expirada', aoExpirarSessao);
   }, []);
 
-  useEffect(() => {
-    if (pagina !== 'agendamentos' || !usuario) return;
-
-    let ativo = true;
-
-    async function carregarReservas() {
-      setCarregandoReservas(true);
-
-      try {
-        const resposta = await api('/bookings/me');
-        if (ativo) setReservas(resposta);
-      } catch (erro) {
-        if (ativo) mostrarAviso('erro', erro.message);
-      } finally {
-        if (ativo) setCarregandoReservas(false);
-      }
-    }
-
-    carregarReservas();
-
-    return () => {
-      ativo = false;
-    };
-  }, [pagina, usuario]);
-
-  async function confirmarReserva(novaReserva) {
-    try {
-      const inicio = new Date(`${novaReserva.data}T${novaReserva.horario}:00-03:00`);
-      const fim = new Date(inicio.getTime() + 60 * 60 * 1000);
-
-      const observacoes =
-        `Finalidade: ${novaReserva.finalidade}\n` +
-        `Participantes: ${novaReserva.participantes}`;
-
-      await api('/bookings', {
-        method: 'POST',
-        body: JSON.stringify({
-          space_id: espaco.id,
-          start_datetime: inicio.toISOString(),
-          end_datetime: fim.toISOString(),
-          notes: observacoes
-        })
-      });
-
-      setPagina('agendamentos');
-      mostrarAviso('sucesso', 'Reserva solicitada! Ela fica pendente até a aprovação da equipe.');
-    } catch (erro) {
-      mostrarAviso('erro', erro.message);
-    }
+  function abrirAgenda(espacoEscolhido) {
+    setEspaco(espacoEscolhido);
+    setEscolha(null);
+    navegar('agenda');
   }
 
-  async function cancelarReserva(id) {
-    try {
-      await api(`/bookings/${id}/cancel`, { method: 'PATCH' });
-
-      const resposta = await api('/bookings/me');
-      setReservas(resposta);
-
-      mostrarAviso('sucesso', 'Reserva cancelada.');
-    } catch (erro) {
-      mostrarAviso('erro', erro.message);
-    }
+  function abrirDetalhe(id) {
+    setReservaId(id);
+    navegar('detalhe');
   }
 
   if (!usuario) {
     if (pagina === 'cadastro') {
-      return <Cadastro voltarLogin={voltarParaLogin} />;
+      return (
+        <Cadastro
+          voltarLogin={(contaCriada) => {
+            setAvisoLogin(
+              contaCriada
+                ? { tipo: 'success', texto: 'Conta criada! Entre com seu e-mail e senha.' }
+                : null
+            );
+            navegar('login');
+          }}
+        />
+      );
     }
 
     return (
       <Login
-        irParaCadastro={() => navegar('cadastro')}
+        aviso={avisoLogin}
         aoEntrar={entrar}
-        aviso={aviso}
+        irParaCadastro={() => {
+          setAvisoLogin(null);
+          navegar('cadastro');
+        }}
       />
     );
   }
 
   return (
-    <>
-      <Navbar navegar={navegar} sair={sair} />
-
-      {aviso && (
-        <div className="aviso-area">
-          <Aviso aviso={aviso} fechar={() => setAviso(null)} />
-        </div>
+    <Layout
+      usuario={usuario}
+      paginaAtual={pagina}
+      navegar={navegar}
+      sair={sair}
+      avisos={avisos}
+    >
+      {pagina === 'inicio' && (
+        <Inicio usuario={usuario} navegar={navegar} abrirDetalhe={abrirDetalhe} />
       )}
 
-      {pagina === 'catalogo' && (
-        <Catalogo
-          aoReservar={(local) => {
-            setEspaco(local);
-            navegar('calendario');
-          }}
-        />
-      )}
+      {pagina === 'espacos' && <Catalogo aoEscolher={abrirAgenda} />}
 
-      {pagina === 'calendario' && (
+      {pagina === 'agenda' && espaco && (
         <Calendario
           espaco={espaco}
-          voltar={() => navegar('catalogo')}
-          aoSelecionar={(dia, hora) => {
-            setData(dia);
-            setHorario(hora);
+          voltar={() => navegar('espacos')}
+          aoContinuar={(novaEscolha) => {
+            setEscolha(novaEscolha);
             navegar('reserva');
           }}
         />
       )}
 
-      {pagina === 'reserva' && (
+      {pagina === 'reserva' && espaco && escolha && (
         <Reserva
           espaco={espaco}
-          data={data}
-          horario={horario}
-          voltar={() => navegar('calendario')}
-          confirmar={confirmarReserva}
+          escolha={escolha}
+          voltar={() => navegar('agenda')}
+          aoConcluir={() => {
+            mostrarAviso('Reserva solicitada! Ela fica pendente até a aprovação da equipe.');
+            navegar('agendamentos');
+          }}
         />
       )}
 
-      {pagina === 'agendamentos' && (
-        <MeusAgendamentos
-          reservas={reservas}
-          cancelar={cancelarReserva}
-          carregando={carregandoReservas}
+      {pagina === 'agendamentos' && <MeusAgendamentos abrirDetalhe={abrirDetalhe} />}
+
+      {pagina === 'detalhe' && reservaId && (
+        <DetalheReserva
+          reservaId={reservaId}
+          voltar={() => navegar('agendamentos')}
+          mostrarAviso={mostrarAviso}
         />
       )}
-    </>
+
+      {pagina === 'conta' && <MinhaConta />}
+    </Layout>
   );
 }
 
