@@ -19,7 +19,7 @@ async function runBookingFunction(res, sql, params) {
   }
 }
 
-router.post("/", async (req, res) => {
+router.post("/", authorize("CLIENT", "ADMIN"), async (req, res) => {
   const { space_id, start_datetime, end_datetime, notes } = req.body;
 
   if (!space_id || !start_datetime || !end_datetime) {
