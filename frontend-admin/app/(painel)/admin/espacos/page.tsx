@@ -99,17 +99,6 @@ export default function EspacosPage() {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <h2>Espaços cadastrados</h2>
-          <p>Cadastre salas, laboratórios e áreas de coworking, seus equipamentos e horários de funcionamento.</p>
-        </div>
-        <button className="btn btn-primary" type="button" onClick={() => setDialog({ kind: "create" })}>
-          <Icon name="plus" />
-          Novo espaço
-        </button>
-      </div>
-
       <div className="toolbar">
         <ChipGroup<StatusFilter>
           label="Situação"
@@ -137,6 +126,10 @@ export default function EspacosPage() {
         </select>
         <div className="toolbar-spacer" />
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome ou descrição" />
+        <button className="btn btn-secondary" type="button" onClick={() => setDialog({ kind: "create" })}>
+          <Icon name="plus" />
+          Novo espaço
+        </button>
       </div>
 
       {!data && loading && <LoadingBlock label="Carregando espaços..." />}

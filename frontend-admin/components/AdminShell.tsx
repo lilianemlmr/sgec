@@ -57,16 +57,53 @@ export function usePanel(): PanelContextValue {
 // Menu
 // -----------------------------------------------------------------------------
 
-type NavItem = { href: string; label: string; icon: IconName; title: string; badge?: boolean };
+type NavItem = { href: string; label: string; icon: IconName; title: string; subtitle: string; badge?: boolean };
 
 const NAV: NavItem[] = [
-  { href: "/", label: "Visão geral", icon: "dashboard", title: "Visão geral" },
-  { href: "/admin/aprovacoes", label: "Aprovações", icon: "approvals", title: "Aprovações", badge: true },
-  { href: "/admin/reservas", label: "Reservas", icon: "bookings", title: "Todas as reservas" },
-  { href: "/admin/agenda", label: "Agenda", icon: "calendar", title: "Agenda dos espaços" },
-  { href: "/admin/espacos", label: "Espaços", icon: "building", title: "Espaços" },
-  { href: "/admin/solicitantes", label: "Solicitantes", icon: "users", title: "Solicitantes" },
-  { href: "/admin/relatorios", label: "Relatórios", icon: "chart", title: "Relatórios" },
+  { href: "/", label: "Visão geral", icon: "dashboard", title: "Visão geral", subtitle: "Bem-vindo(a) de volta" },
+  {
+    href: "/admin/aprovacoes",
+    label: "Aprovações",
+    icon: "approvals",
+    title: "Aprovações",
+    subtitle: "Pedidos por ordem de chegada. Toda recusa precisa de justificativa.",
+    badge: true,
+  },
+  {
+    href: "/admin/reservas",
+    label: "Reservas",
+    icon: "bookings",
+    title: "Todas as reservas",
+    subtitle: "Consulte, filtre e exporte as reservas dos espaços",
+  },
+  {
+    href: "/admin/agenda",
+    label: "Agenda",
+    icon: "calendar",
+    title: "Agenda dos espaços",
+    subtitle: "Ocupação de cada espaço na semana",
+  },
+  {
+    href: "/admin/espacos",
+    label: "Espaços",
+    icon: "building",
+    title: "Espaços",
+    subtitle: "Salas, laboratórios e coworking, com equipamentos e horários",
+  },
+  {
+    href: "/admin/solicitantes",
+    label: "Solicitantes",
+    icon: "users",
+    title: "Solicitantes",
+    subtitle: "Pessoas e empresas que fazem reservas",
+  },
+  {
+    href: "/admin/relatorios",
+    label: "Relatórios",
+    icon: "chart",
+    title: "Relatórios",
+    subtitle: "Ocupação e uso dos espaços no período",
+  },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -141,10 +178,10 @@ function Panel({ session, children }: { session: Session; children: ReactNode })
       <div className="app-shell">
         <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
           <div className="brand">
-            <div className="brand-mark">S</div>
+            <img className="brand-logo" src="/abadeus-simbolo.png" alt="" />
             <div>
-              <strong>SGEC</strong>
-              <span>Administração</span>
+              <strong>ABADEUS</strong>
+              <span>GESTÃO DE ESPAÇOS</span>
             </div>
           </div>
 
@@ -204,16 +241,20 @@ function Panel({ session, children }: { session: Session; children: ReactNode })
             </button>
             <div>
               <p className="eyebrow">Painel administrativo</p>
-              <h1>{current?.title ?? "SGEC"}</h1>
+              <h1>{pathname === "/" ? `Olá, ${session.user.name.trim().split(/\s+/)[0]}!` : (current?.title ?? "ABADEUS")}</h1>
+              {current && <p className="topbar-subtitle">{current.subtitle}</p>}
             </div>
             <div className="topbar-actions">
               <Link className="icon-button" href="/admin/aprovacoes" aria-label="Solicitações pendentes">
                 <Icon name="bell" />
                 {pendingCount ? <span className="notification-dot" /> : null}
               </Link>
-              <Link className="new-button" href="/admin/agenda">
-                Nova reserva
-              </Link>
+              {pathname !== "/admin/agenda" && (
+                <Link className="new-button" href="/admin/agenda">
+                  <Icon name="plus" />
+                  Nova reserva
+                </Link>
+              )}
             </div>
           </header>
 

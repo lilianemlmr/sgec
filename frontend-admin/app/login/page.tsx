@@ -48,16 +48,10 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
-        <div className="brand login-brand">
-          <div className="brand-mark">S</div>
-          <div>
-            <strong>SGEC</strong>
-            <span>Administração</span>
-          </div>
-        </div>
+      <img className="login-logo" src="/abadeus-logo.png" alt="ABADEUS Centro de Inovação Social" />
 
-        <h1>Entrar no painel</h1>
-        <p className="login-subtitle">Acesso restrito à equipe de gestão dos espaços.</p>
+        <h1>Gestão de Espaços</h1>
+        <p className="login-subtitle">Painel administrativo, com acesso restrito à equipe de gestão.</p> 
 
         {error && <Alert tone="error">{error}</Alert>}
 

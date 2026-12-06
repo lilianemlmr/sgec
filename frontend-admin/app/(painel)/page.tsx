@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { usePanel } from "@/components/AdminShell";
 import { Alert, LoadingBlock } from "@/components/ui";
 import { SP_OFFSET, addDays, dateKey, formatLongDate, formatPercent, toNumber } from "@/lib/format";
 import type { BookingWithNames, PendingBooking, ReportResponse, Space } from "@/lib/types";
@@ -36,7 +35,7 @@ const time = (iso: string) => new Date(iso).getTime();
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export default function VisaoGeralPage() {
-  const { session } = usePanel();
+
   const now = useNow();
 
   // O mês só é conhecido depois de hidratar (precisa do "agora").
@@ -94,19 +93,10 @@ export default function VisaoGeralPage() {
 
   if (now === null || !todayKey || !month) return <LoadingBlock />;
 
-  const firstName = session.user.name.trim().split(/\s+/)[0] || "gestor";
   const pendingCount = pending.data?.length ?? null;
 
   return (
     <>
-      <section className={`welcome-row ${styles.welcome}`}>
-        <div>
-          <p>Bem-vindo(a) de volta</p>
-          <h2>Olá, {firstName}!</h2>
-        </div>
-        <p className="today">{formatLongDate(now)}</p>
-      </section>
-
       {spaces.error && (
         <Alert tone="error">
           <p>Não foi possível carregar os espaços: {spaces.error}</p>

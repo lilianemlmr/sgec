@@ -242,35 +242,43 @@ export default function AprovacoesPage() {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <h2>Fila de solicitações</h2>
-          <p>
-            Analise os pedidos de reserva por ordem de chegada (mais antigos primeiro). Toda recusa
-            precisa de justificativa.
-          </p>
-        </div>
-        <button className="btn btn-secondary" type="button" onClick={reload} disabled={locked}>
+      {error && data && <ErrorBlock message={`Não foi possível atualizar: ${error}`} onRetry={reload} />}
+
+      <div className="toolbar">
+        {queue.length > 0 && (
+          <>
+            <ChipGroup
+              label="Filtrar por tipo de espaço"
+              value={typeFilter}
+              options={chipOptions}
+              onChange={setTypeFilter}
+            />
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Buscar solicitante, e-mail, empresa ou espaço"
+            />
+          </>
+        )}
+        <button
+          className="btn btn-secondary"
+          type="button"
+          onClick={reload}
+          disabled={locked}
+          title="Atualizar lista"
+          aria-label="Atualizar lista"
+        >
           <Icon name="refresh" />
-          {loading && data ? "Atualizando..." : "Atualizar"}
         </button>
       </div>
 
-      {error && data && <ErrorBlock message={`Não foi possível atualizar: ${error}`} onRetry={reload} />}
-
       {queue.length > 0 && (
         <div className="toolbar">
-          <ChipGroup
-            label="Filtrar por tipo de espaço"
-            value={typeFilter}
-            options={chipOptions}
-            onChange={setTypeFilter}
-          />
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Buscar solicitante, e-mail, empresa ou espaço"
-          />
+          <p className={styles.summary} style={{ margin: 0 }}>
+            {visible.length === queue.length
+              ? `${queue.length} solicitação(ões) aguardando análise.`
+              : `Mostrando ${visible.length} de ${queue.length} solicitação(ões) pendentes.`}
+          </p>
           <div className="toolbar-spacer" />
           <div className={styles.bulkBar}>
             <label className="checkbox">
@@ -283,7 +291,7 @@ export default function AprovacoesPage() {
               Selecionar todas
             </label>
             <button
-              className="btn btn-success"
+              className="btn btn-success btn-sm"
               type="button"
               onClick={approveSelected}
               disabled={selectedVisible.length === 0 || locked}
@@ -295,14 +303,6 @@ export default function AprovacoesPage() {
             </button>
           </div>
         </div>
-      )}
-
-      {queue.length > 0 && (
-        <p className={styles.summary}>
-          {visible.length === queue.length
-            ? `${queue.length} solicitação(ões) aguardando análise.`
-            : `Mostrando ${visible.length} de ${queue.length} solicitação(ões) pendentes.`}
-        </p>
       )}
 
       {content}

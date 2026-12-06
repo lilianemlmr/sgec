@@ -596,21 +596,7 @@ export default function RelatoriosPage() {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <h2>Uso dos espaços</h2>
-          <p>Período: {periodLabel} (datas no horário de Brasília)</p>
-        </div>
-        <button
-          type="button"
-          className="btn btn-secondary no-print"
-          onClick={() => window.print()}
-          disabled={!report || loading || Boolean(invalidMessage)}
-        >
-          <Icon name="printer" />
-          Imprimir
-        </button>
-      </div>
+      <p className="so-impressao">Período: {periodLabel} (datas no horário de Brasília)</p>
 
       {/* Seletor de período (não aparece na impressão) */}
       <div className="toolbar no-print">
@@ -642,6 +628,15 @@ export default function RelatoriosPage() {
               onChange={(e) => setChosen({ ...period, ate: e.target.value })}
             />
           </Field>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => window.print()}
+            disabled={!report || loading || Boolean(invalidMessage)}
+          >
+            <Icon name="printer" />
+            Imprimir
+          </button>
         </div>
       </div>
 
