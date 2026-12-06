@@ -72,7 +72,7 @@ function MeusAgendamentos({ abrirDetalhe }) {
               </thead>
               <tbody>
                 {visiveis.map((reserva) => (
-                  <tr key={reserva.id}>
+                  <tr key={reserva.id} className={`linha-${reserva.status.toLowerCase()}`}>
                     <td>
                       <span className="cell-main">{reserva.space_name}</span>
                       <span className="cell-sub">{TIPOS_ESPACO[reserva.space_type]?.nome}</span>

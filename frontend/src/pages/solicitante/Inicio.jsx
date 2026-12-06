@@ -4,11 +4,10 @@ import { useApi } from '../../hooks/useApi';
 import {
   TIPOS_ESPACO,
   formatarDataCurta,
-  formatarDataLonga,
   formatarHora
 } from '../../utils/formatacao';
 
-function Inicio({ usuario, navegar, abrirDetalhe }) {
+function Inicio({ navegar, abrirDetalhe }) {
   const reservas = useApi('/bookings/me');
   const espacos = useApi('/spaces');
 
@@ -24,18 +23,8 @@ function Inicio({ usuario, navegar, abrirDetalhe }) {
   const aprovadas = proximas.filter((reserva) => reserva.status === 'APPROVED');
   const proximaAprovada = aprovadas[0];
 
-  const primeiroNome = usuario.name.split(' ')[0];
-
   return (
     <>
-      <section className="welcome-row">
-        <div>
-          <p>Bem-vindo(a) de volta</p>
-          <h2>Olá, {primeiroNome}!</h2>
-        </div>
-        <p className="today">{formatarDataLonga(agora)}</p>
-      </section>
-
       <section className="metrics-grid" aria-label="Resumo das suas reservas">
         <article className="metric-card">
           <div className="metric-icon orange">

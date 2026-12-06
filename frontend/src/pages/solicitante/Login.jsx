@@ -33,17 +33,11 @@ function Login({ irParaCadastro, aoEntrar, aviso }) {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={entrar}>
-        <div className="brand login-brand">
-          <div className="brand-mark">S</div>
-          <div>
-            <strong>SGEC</strong>
-            <span>Portal do solicitante</span>
-          </div>
-        </div>
+        <img className="login-logo" src="/abadeus-logo.png" alt="ABADEUS Centro de Inovação Social" />
 
-        <h1>Entrar na sua conta</h1>
+        <h1>Gestão de Espaços</h1>
         <p className="login-subtitle">
-          Reserve salas de reunião, laboratórios e estações de coworking.
+          Entre para reservar salas de reunião, laboratórios e estações de coworking.
         </p>
 
         {erro && <Alerta tipo="error">{erro}</Alerta>}
@@ -91,7 +85,6 @@ function Login({ irParaCadastro, aoEntrar, aviso }) {
             Criar conta
           </button>
         </p>
-
       </form>
     </div>
   );
