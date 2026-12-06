@@ -1,10 +1,13 @@
-
 import { useState } from 'react';
+import { Alerta } from '../../components/ui';
 import { api } from '../../services/api';
 
+const somenteNumeros = (valor) => valor.replace(/\D/g, '');
+
 function Cadastro({ voltarLogin }) {
-  const [tipo, setTipo] = useState('CPF');
+  const [tipo, setTipo] = useState('PF');
   const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState('');
 
   const [nome, setNome] = useState('');
   const [documento, setDocumento] = useState('');
@@ -19,14 +22,15 @@ function Cadastro({ voltarLogin }) {
   async function cadastrar(evento) {
     evento.preventDefault();
     setCarregando(true);
+    setErro('');
 
     try {
-      if (tipo === 'CPF') {
+      if (tipo === 'PF') {
         await api('/auth/register', {
           method: 'POST',
           body: JSON.stringify({
             name: nome,
-            email,
+            email: email.trim(),
             password: senha,
             cpf_cnpj: documento
           })
@@ -36,7 +40,7 @@ function Cadastro({ voltarLogin }) {
           method: 'POST',
           body: JSON.stringify({
             name: nome,
-            email,
+            email: email.trim(),
             password: senha,
             company: {
               corporate_name: razaoSocial,
@@ -50,11 +54,10 @@ function Cadastro({ voltarLogin }) {
         });
       }
 
-      alert('Cadastro realizado com sucesso!');
-      voltarLogin();
-
+      voltarLogin(true);
     } catch (erro) {
-      alert(erro.message || 'Não foi possível realizar o cadastro.');
+      setErro(erro.message);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setCarregando(false);
     }
@@ -62,6 +65,7 @@ function Cadastro({ voltarLogin }) {
 
   function mudarTipo(novoTipo) {
     setTipo(novoTipo);
+    setErro('');
     setNome('');
     setDocumento('');
     setRazaoSocial('');
@@ -71,150 +75,173 @@ function Cadastro({ voltarLogin }) {
   }
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h1>SGEC</h1>
-        <p>Sistema de Gestão de Espaços Compartilhados</p>
+    <div className="login-page">
+      <form className="login-card login-card-wide" onSubmit={cadastrar}>
+        <div className="brand login-brand">
+          <div className="brand-mark">S</div>
+          <div>
+            <strong>SGEC</strong>
+            <span>Portal do solicitante</span>
+          </div>
+        </div>
 
-        <h2>Criar conta</h2>
+        <h1>Criar conta</h1>
+        <p className="login-subtitle">Cadastre-se como pessoa física ou como empresa.</p>
 
-        <form onSubmit={cadastrar}>
-          <label htmlFor="tipo">Tipo de pessoa</label>
-          <select
-            id="tipo"
-            value={tipo}
-            onChange={(e) => mudarTipo(e.target.value)}
+        <div className="chip-group chip-group-full" role="tablist" aria-label="Tipo de cadastro">
+          <button
+            type="button"
+            className={`chip ${tipo === 'PF' ? 'chip-active' : ''}`}
+            onClick={() => mudarTipo('PF')}
           >
-            <option value="CPF">Pessoa física</option>
-            <option value="CNPJ">Pessoa jurídica</option>
-          </select>
+            Pessoa física
+          </button>
+          <button
+            type="button"
+            className={`chip ${tipo === 'PJ' ? 'chip-active' : ''}`}
+            onClick={() => mudarTipo('PJ')}
+          >
+            Empresa
+          </button>
+        </div>
 
-          {tipo === 'CPF' ? (
+        {erro && <Alerta tipo="error">{erro}</Alerta>}
+
+        <div className="form-grid">
+          {tipo === 'PF' ? (
             <>
-              <label htmlFor="nome">Nome completo</label>
-              <input
-                id="nome"
-                type="text"
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                required
-              />
+              <label className="field">
+                <span className="field-label">Nome completo</span>
+                <input
+                  className="input"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  required
+                />
+              </label>
 
-              <label htmlFor="documento">CPF</label>
-              <input
-                id="documento"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]{11}"
-                maxLength={11}
-                placeholder="Digite seu CPF sem pontuação"
-                value={documento}
-                onChange={(e) =>
-                  setDocumento(e.target.value.replace(/\D/g, ''))
-                }
-                required
-              />
+              <label className="field">
+                <span className="field-label">CPF</span>
+                <input
+                  className="input"
+                  inputMode="numeric"
+                  pattern="[0-9]{11}"
+                  maxLength={11}
+                  placeholder="Somente números"
+                  value={documento}
+                  onChange={(e) => setDocumento(somenteNumeros(e.target.value))}
+                  required
+                />
+              </label>
             </>
           ) : (
             <>
-              <label htmlFor="razaoSocial">Razão social</label>
-              <input
-                id="razaoSocial"
-                type="text"
-                value={razaoSocial}
-                onChange={(e) => setRazaoSocial(e.target.value)}
-                required
-              />
+              <label className="field field-full">
+                <span className="field-label">Razão social</span>
+                <input
+                  className="input"
+                  value={razaoSocial}
+                  onChange={(e) => setRazaoSocial(e.target.value)}
+                  required
+                />
+              </label>
 
-              <label htmlFor="nomeFantasia">Nome fantasia</label>
-              <input
-                id="nomeFantasia"
-                type="text"
-                value={nomeFantasia}
-                onChange={(e) => setNomeFantasia(e.target.value)}
-              />
+              <label className="field">
+                <span className="field-label">Nome fantasia</span>
+                <input
+                  className="input"
+                  value={nomeFantasia}
+                  onChange={(e) => setNomeFantasia(e.target.value)}
+                />
+              </label>
 
-              <label htmlFor="documento">CNPJ</label>
-              <input
-                id="documento"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]{14}"
-                maxLength={14}
-                placeholder="Digite seu CNPJ sem pontuação"
-                value={documento}
-                onChange={(e) =>
-                  setDocumento(e.target.value.replace(/\D/g, ''))
-                }
-                required
-              />
+              <label className="field">
+                <span className="field-label">CNPJ</span>
+                <input
+                  className="input"
+                  inputMode="numeric"
+                  pattern="[0-9]{14}"
+                  maxLength={14}
+                  placeholder="Somente números"
+                  value={documento}
+                  onChange={(e) => setDocumento(somenteNumeros(e.target.value))}
+                  required
+                />
+              </label>
 
-              <label htmlFor="nome">Nome do responsável legal</label>
-              <input
-                id="nome"
-                type="text"
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                required
-              />
+              <label className="field">
+                <span className="field-label">Responsável legal</span>
+                <input
+                  className="input"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  required
+                />
+              </label>
 
-              <label htmlFor="cpfResponsavel">CPF do responsável</label>
-              <input
-                id="cpfResponsavel"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]{11}"
-                maxLength={11}
-                value={cpfResponsavel}
-                onChange={(e) =>
-                  setCpfResponsavel(e.target.value.replace(/\D/g, ''))
-                }
-                required
-              />
+              <label className="field">
+                <span className="field-label">CPF do responsável</span>
+                <input
+                  className="input"
+                  inputMode="numeric"
+                  pattern="[0-9]{11}"
+                  maxLength={11}
+                  placeholder="Somente números"
+                  value={cpfResponsavel}
+                  onChange={(e) => setCpfResponsavel(somenteNumeros(e.target.value))}
+                  required
+                />
+              </label>
 
-              <label htmlFor="telefone">Telefone</label>
-              <input
-                id="telefone"
-                type="tel"
-                value={telefone}
-                onChange={(e) => setTelefone(e.target.value)}
-              />
+              <label className="field field-full">
+                <span className="field-label">Telefone</span>
+                <input
+                  className="input"
+                  type="tel"
+                  value={telefone}
+                  onChange={(e) => setTelefone(e.target.value)}
+                />
+              </label>
             </>
           )}
 
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <label className="field">
+            <span className="field-label">E-mail</span>
+            <input
+              className="input"
+              type="email"
+              placeholder="seu@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
 
-          <label htmlFor="senha">Senha</label>
-          <input
-            id="senha"
-            type="password"
-            minLength={6}
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            required
-          />
+          <label className="field">
+            <span className="field-label">Senha</span>
+            <input
+              className="input"
+              type="password"
+              minLength={6}
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
+            />
+            <span className="field-hint">Mínimo de 6 caracteres.</span>
+          </label>
+        </div>
 
-          <button type="submit" disabled={carregando}>
-            {carregando ? 'Cadastrando...' : 'Cadastrar'}
-          </button>
-        </form>
-
-        <p>Já possui uma conta?</p>
-
-        <button
-          className="botao-secundario"
-          onClick={voltarLogin}
-        >
-          Voltar para o login
+        <button className="btn btn-primary btn-block" type="submit" disabled={carregando}>
+          {carregando ? 'Cadastrando...' : 'Criar conta'}
         </button>
-      </div>
+
+        <p className="login-footer">
+          Já tem conta?{' '}
+          <button className="text-button" type="button" onClick={() => voltarLogin(false)}>
+            Entrar
+          </button>
+        </p>
+      </form>
     </div>
   );
 }
