@@ -1,5 +1,4 @@
-
-function Navbar({ navegar, sair, usuario }) {
+function Navbar({ navegar, sair }) {
   return (
     <header className="navbar-solicitante">
       <h2>SGEC</h2>
@@ -12,18 +11,6 @@ function Navbar({ navegar, sair, usuario }) {
         <button onClick={() => navegar('agendamentos')}>
           Meus agendamentos
         </button>
-
-        {usuario?.role === 'ADMIN' && (
-          <>
-            <button onClick={() => navegar('admin')}>
-              Gerenciar reservas
-            </button>
-
-            <button onClick={() => navegar('relatorios')}>
-              Relatórios
-            </button>
-          </>
-        )}
 
         <button onClick={sair}>
           Sair
