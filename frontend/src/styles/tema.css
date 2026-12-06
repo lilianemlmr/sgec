@@ -50,10 +50,27 @@ body {
   box-shadow: inset 3px 0 0 var(--abadeus-laranja);
 }
 
+.topbar {
+  height: 112px;
+  padding-top: 12px;
+  border-bottom: 0;
+}
+
+.topbar h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  color: #111827;
+}
+
 .topbar-subtitle {
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.page-content {
+  padding-top: 4px;
 }
 
 /* ---------- Cards ---------- */
@@ -77,11 +94,6 @@ body {
   border-top-color: var(--abadeus-azul);
 }
 
-body .metric-icon.blue {
-  background: #e8f2f7;
-  color: var(--abadeus-azul);
-}
-
 .account-header {
   position: relative;
   overflow: hidden;
@@ -95,6 +107,11 @@ body .metric-icon.blue {
   right: 0;
   height: 4px;
   background: linear-gradient(90deg, var(--abadeus-vermelho), var(--abadeus-laranja), var(--abadeus-azul));
+}
+
+body .metric-icon.blue {
+  background: #e8f2f7;
+  color: var(--abadeus-azul);
 }
 
 /* ---------- Tabela de reservas ---------- */
@@ -153,7 +170,7 @@ body .space-avatar.red {
   color: #b83246;
 }
 
-/* ---------- Links e filtros ---------- */
+/* ---------- Links, botões e filtros ---------- */
 
 .text-button,
 .btn-ghost,
@@ -165,12 +182,24 @@ body .terms summary {
   background: var(--acao-suave);
 }
 
+.new-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.new-button svg {
+  width: 16px;
+  height: 16px;
+}
+
 .chip-active,
 .chip-active:hover {
-  background: var(--acao-suave);
-  color: var(--acao);
+  background: #e3eff5;
+  color: var(--abadeus-azul);
 }
 
 .chip-active .chip-count {
-  background: #f8d3d8;
+  background: #cfe3ec;
+  color: var(--abadeus-azul);
 }

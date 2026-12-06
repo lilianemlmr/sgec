@@ -132,6 +132,7 @@ function Layout({ usuario, paginaAtual, navegar, sair, avisos, children }) {
 
             <div className="topbar-actions">
               <button className="new-button" type="button" onClick={() => irPara('espacos')}>
+                <Icone nome="plus" />
                 Nova reserva
               </button>
             </div>
