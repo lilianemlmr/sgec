@@ -1,6 +1,30 @@
-
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api';
+
+function paraMinutos(hora) {
+  const [horas, minutos] = hora.substring(0, 5).split(':').map(Number);
+  return horas * 60 + minutos;
+}
+
+function horarioLocal(valor) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).format(new Date(valor));
+}
+
+function dataLocal(valor) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo'
+  }).format(new Date(valor));
+}
+
+function diaSeguinte(dataTexto) {
+  const [ano, mes, dia] = dataTexto.split('-').map(Number);
+  return new Date(Date.UTC(ano, mes - 1, dia + 1)).toISOString().slice(0, 10);
+}
 
 function Calendario({ espaco, aoSelecionar, voltar }) {
   const [data, setData] = useState('');
@@ -10,12 +34,8 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
 
-  const hoje = new Date();
-  const dataMinima = new Date(
-    hoje.getTime() - hoje.getTimezoneOffset() * 60000
-  ).toISOString().split('T')[0];
+  const hoje = dataLocal(new Date());
 
-  // Busca os horários de funcionamento do espaço
   useEffect(() => {
     async function carregarDisponibilidade() {
       try {
@@ -31,7 +51,6 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
     }
   }, [espaco?.id]);
 
-  // Busca as reservas existentes para a data selecionada
   useEffect(() => {
     async function carregarOcupados() {
       if (!data || !espaco?.id) return;
@@ -40,9 +59,12 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
       setErro('');
       setHorario('');
 
+      const inicioDoDia = encodeURIComponent(`${data}T00:00:00-03:00`);
+      const fimDoDia = encodeURIComponent(`${diaSeguinte(data)}T00:00:00-03:00`);
+
       try {
         const resposta = await api(
-          `/spaces/${espaco.id}/schedule?from=${data}&to=${data}`
+          `/spaces/${espaco.id}/schedule?from=${inicioDoDia}&to=${fimDoDia}`
         );
         setOcupados(resposta);
       } catch (erro) {
@@ -56,51 +78,33 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
     carregarOcupados();
   }, [data, espaco?.id]);
 
-  function paraMinutos(hora) {
-    const [horas, minutos] = hora.substring(0, 5).split(':').map(Number);
-    return horas * 60 + minutos;
-  }
-
-  function horarioLocal(valor) {
-    return new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'America/Sao_Paulo',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23'
-    }).format(new Date(valor));
-  }
-
   function gerarHorarios() {
     if (!data) return [];
 
     const diaSemana = new Date(`${data}T12:00:00`).getDay();
+    const agora = data === hoje ? paraMinutos(horarioLocal(new Date())) : -1;
 
     const janelas = disponibilidades.filter(
-      item => Number(item.day_of_week) === diaSemana &&
-        item.is_external_allowed
+      (item) => Number(item.day_of_week) === diaSemana && item.is_external_allowed
     );
 
     const horariosGerados = [];
 
-    janelas.forEach(janela => {
+    janelas.forEach((janela) => {
       const inicio = paraMinutos(janela.start_time);
       const fim = paraMinutos(janela.end_time);
 
       for (let minuto = inicio; minuto + 60 <= fim; minuto += 60) {
-        const hora = `${String(Math.floor(minuto / 60)).padStart(2, '0')}:${String(minuto % 60).padStart(2, '0')}`;
+        if (minuto <= agora) continue;
 
-        const inicioReserva = minuto;
-        const fimReserva = minuto + 60;
-
-        const ocupado = ocupados.some(reserva => {
+        const ocupado = ocupados.some((reserva) => {
           const inicioOcupado = paraMinutos(horarioLocal(reserva.start_datetime));
           const fimOcupado = paraMinutos(horarioLocal(reserva.end_datetime));
-
-          return inicioReserva < fimOcupado &&
-            fimReserva > inicioOcupado;
+          return minuto < fimOcupado && minuto + 60 > inicioOcupado;
         });
 
         if (!ocupado) {
+          const hora = `${String(Math.floor(minuto / 60)).padStart(2, '0')}:${String(minuto % 60).padStart(2, '0')}`;
           horariosGerados.push(hora);
         }
       }
@@ -117,15 +121,15 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
       <p>Selecione uma data e um horário.</p>
 
       <section className="agenda-card">
-        <h2>{espaco.name || espaco.nome}</h2>
-        <p>Capacidade: {espaco.capacity || espaco.capacidade} pessoas</p>
+        <h2>{espaco.name}</h2>
+        <p>Capacidade: {espaco.capacity} pessoas</p>
 
         <label htmlFor="data">Data da reserva</label>
 
         <input
           id="data"
           type="date"
-          min={dataMinima}
+          min={hoje}
           value={data}
           onChange={(e) => {
             setData(e.target.value);
@@ -147,11 +151,7 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
                   horarios.map((hora) => (
                     <button
                       key={hora}
-                      className={
-                        horario === hora
-                          ? 'horario selecionado'
-                          : 'horario'
-                      }
+                      className={horario === hora ? 'horario selecionado' : 'horario'}
                       onClick={() => setHorario(hora)}
                     >
                       {hora}
@@ -166,10 +166,7 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
         )}
 
         <div className="acoes-agenda">
-          <button
-            className="botao-voltar"
-            onClick={voltar}
-          >
+          <button className="botao-voltar" onClick={voltar}>
             Voltar
           </button>
 
