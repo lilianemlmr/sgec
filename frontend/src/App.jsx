@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import Login from './pages/solicitante/Login';
 import Cadastro from './pages/solicitante/Cadastro';
@@ -6,22 +5,23 @@ import Catalogo from './pages/solicitante/Catalogo';
 import Calendario from './pages/solicitante/Calendario';
 import Reserva from './pages/solicitante/Reserva';
 import MeusAgendamentos from './pages/solicitante/MeusAgendamentos';
-import GerenciarReservas from './pages/admin/GerenciarReservas';
-import Relatorios from './pages/admin/Relatorios';
 import Navbar from './components/Navbar';
+import Aviso from './components/Aviso';
 import { api } from './services/api';
 import './styles/solicitante.css';
 
-function App() {
-  const [pagina, setPagina] = useState('login');
+function lerUsuario() {
+  try {
+    return JSON.parse(localStorage.getItem('usuario')) || null;
+  } catch {
+    return null;
+  }
+}
 
-  const [usuario, setUsuario] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('usuario')) || null;
-    } catch {
-      return null;
-    }
-  });
+function App() {
+  const [usuario, setUsuario] = useState(lerUsuario);
+  const [pagina, setPagina] = useState(() => (lerUsuario() ? 'catalogo' : 'login'));
+  const [aviso, setAviso] = useState(null);
 
   const [espaco, setEspaco] = useState(null);
   const [data, setData] = useState('');
@@ -29,9 +29,19 @@ function App() {
   const [reservas, setReservas] = useState([]);
   const [carregandoReservas, setCarregandoReservas] = useState(false);
 
+  function mostrarAviso(tipo, texto) {
+    setAviso({ tipo, texto });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navegar(novaPagina) {
+    setAviso(null);
+    setPagina(novaPagina);
+  }
+
   function entrar(usuarioLogado) {
     setUsuario(usuarioLogado);
-    setPagina('catalogo');
+    navegar('catalogo');
   }
 
   function sair() {
@@ -40,8 +50,30 @@ function App() {
     setUsuario(null);
     setReservas([]);
     setEspaco(null);
-    setPagina('login');
+    navegar('login');
   }
+
+  function voltarParaLogin(contaCriada) {
+    setPagina('login');
+    setAviso(
+      contaCriada
+        ? { tipo: 'sucesso', texto: 'Conta criada! Entre com seu e-mail e senha.' }
+        : null
+    );
+  }
+
+  useEffect(() => {
+    function aoExpirarSessao() {
+      setUsuario(null);
+      setReservas([]);
+      setEspaco(null);
+      setPagina('login');
+      setAviso({ tipo: 'erro', texto: 'Sua sessão expirou. Entre novamente.' });
+    }
+
+    window.addEventListener('sessao-expirada', aoExpirarSessao);
+    return () => window.removeEventListener('sessao-expirada', aoExpirarSessao);
+  }, []);
 
   useEffect(() => {
     if (pagina !== 'agendamentos' || !usuario) return;
@@ -53,16 +85,11 @@ function App() {
 
       try {
         const resposta = await api('/bookings/me');
-
-        if (ativo) {
-          setReservas(resposta);
-        }
+        if (ativo) setReservas(resposta);
       } catch (erro) {
-        alert(erro.message || 'Não foi possível carregar seus agendamentos.');
+        if (ativo) mostrarAviso('erro', erro.message);
       } finally {
-        if (ativo) {
-          setCarregandoReservas(false);
-        }
+        if (ativo) setCarregandoReservas(false);
       }
     }
 
@@ -75,10 +102,7 @@ function App() {
 
   async function confirmarReserva(novaReserva) {
     try {
-      const inicio = new Date(
-        `${novaReserva.data}T${novaReserva.horario}:00-03:00`
-      );
-
+      const inicio = new Date(`${novaReserva.data}T${novaReserva.horario}:00-03:00`);
       const fim = new Date(inicio.getTime() + 60 * 60 * 1000);
 
       const observacoes =
@@ -95,54 +119,55 @@ function App() {
         })
       });
 
-      alert('Reserva solicitada com sucesso!');
       setPagina('agendamentos');
+      mostrarAviso('sucesso', 'Reserva solicitada! Ela fica pendente até a aprovação da equipe.');
     } catch (erro) {
-      alert(erro.message || 'Não foi possível solicitar a reserva.');
+      mostrarAviso('erro', erro.message);
     }
   }
 
   async function cancelarReserva(id) {
     try {
-      await api(`/bookings/${id}/cancel`, {
-        method: 'PATCH'
-      });
+      await api(`/bookings/${id}/cancel`, { method: 'PATCH' });
 
       const resposta = await api('/bookings/me');
       setReservas(resposta);
 
-      alert('Reserva cancelada com sucesso!');
+      mostrarAviso('sucesso', 'Reserva cancelada.');
     } catch (erro) {
-      alert(erro.message || 'Não foi possível cancelar a reserva.');
+      mostrarAviso('erro', erro.message);
     }
   }
 
   if (!usuario) {
     if (pagina === 'cadastro') {
-      return <Cadastro voltarLogin={() => setPagina('login')} />;
+      return <Cadastro voltarLogin={voltarParaLogin} />;
     }
 
     return (
       <Login
-        irParaCadastro={() => setPagina('cadastro')}
+        irParaCadastro={() => navegar('cadastro')}
         aoEntrar={entrar}
+        aviso={aviso}
       />
     );
   }
 
   return (
     <>
-      <Navbar
-        navegar={setPagina}
-        sair={sair}
-        usuario={usuario}
-      />
+      <Navbar navegar={navegar} sair={sair} />
+
+      {aviso && (
+        <div className="aviso-area">
+          <Aviso aviso={aviso} fechar={() => setAviso(null)} />
+        </div>
+      )}
 
       {pagina === 'catalogo' && (
         <Catalogo
           aoReservar={(local) => {
             setEspaco(local);
-            setPagina('calendario');
+            navegar('calendario');
           }}
         />
       )}
@@ -150,11 +175,11 @@ function App() {
       {pagina === 'calendario' && (
         <Calendario
           espaco={espaco}
-          voltar={() => setPagina('catalogo')}
+          voltar={() => navegar('catalogo')}
           aoSelecionar={(dia, hora) => {
             setData(dia);
             setHorario(hora);
-            setPagina('reserva');
+            navegar('reserva');
           }}
         />
       )}
@@ -164,7 +189,7 @@ function App() {
           espaco={espaco}
           data={data}
           horario={horario}
-          voltar={() => setPagina('calendario')}
+          voltar={() => navegar('calendario')}
           confirmar={confirmarReserva}
         />
       )}
@@ -175,14 +200,6 @@ function App() {
           cancelar={cancelarReserva}
           carregando={carregandoReservas}
         />
-      )}
-
-      {pagina === 'admin' && usuario.role === 'ADMIN' && (
-        <GerenciarReservas />
-      )}
-
-      {pagina === 'relatorios' && usuario.role === 'ADMIN' && (
-        <Relatorios />
       )}
     </>
   );

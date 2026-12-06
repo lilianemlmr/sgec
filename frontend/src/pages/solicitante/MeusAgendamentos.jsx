@@ -1,49 +1,50 @@
+import { useState } from 'react';
+
+const NOMES_STATUS = {
+  PENDING: 'Pendente',
+  APPROVED: 'Aprovada',
+  REJECTED: 'Rejeitada',
+  CANCELLED: 'Cancelada'
+};
+
+function formatarData(valor) {
+  return new Date(valor).toLocaleDateString('pt-BR', {
+    timeZone: 'America/Sao_Paulo'
+  });
+}
+
+function formatarHorario(valor) {
+  return new Date(valor).toLocaleTimeString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function separarObservacoes(notes) {
+  if (!notes) return {};
+
+  const linhas = notes.split('\n');
+
+  const finalidade = linhas
+    .find((linha) => linha.startsWith('Finalidade:'))
+    ?.replace('Finalidade:', '')
+    .trim();
+
+  const participantes = linhas
+    .find((linha) => linha.startsWith('Participantes:'))
+    ?.replace('Participantes:', '')
+    .trim();
+
+  if (!finalidade && !participantes) {
+    return { outras: notes };
+  }
+
+  return { finalidade, participantes };
+}
 
 function MeusAgendamentos({ reservas, cancelar, carregando }) {
-  function formatarData(valor) {
-    return new Date(valor).toLocaleDateString('pt-BR', {
-      timeZone: 'America/Sao_Paulo'
-    });
-  }
-
-  function formatarHorario(valor) {
-    return new Date(valor).toLocaleTimeString('pt-BR', {
-      timeZone: 'America/Sao_Paulo',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  function nomeStatus(status) {
-    const nomes = {
-      PENDING: 'Pendente',
-      APPROVED: 'Aprovada',
-      REJECTED: 'Rejeitada',
-      CANCELLED: 'Cancelada',
-      PENDENTE: 'Pendente',
-      APROVADA: 'Aprovada',
-      CANCELADA: 'Cancelada',
-      REJEITADA: 'Rejeitada'
-    };
-
-    return nomes[status] || status;
-  }
-
-  function separarObservacoes(notes = '') {
-    const linhas = notes.split('\n');
-
-    const finalidade = linhas
-      .find(linha => linha.startsWith('Finalidade:'))
-      ?.replace('Finalidade:', '')
-      .trim();
-
-    const participantes = linhas
-      .find(linha => linha.startsWith('Participantes:'))
-      ?.replace('Participantes:', '')
-      .trim();
-
-    return { finalidade, participantes };
-  }
+  const [confirmandoId, setConfirmandoId] = useState(null);
 
   return (
     <main className="catalogo">
@@ -64,8 +65,9 @@ function MeusAgendamentos({ reservas, cancelar, carregando }) {
 
       <div className="lista-agendamentos">
         {reservas.map((reserva) => {
-          const status = nomeStatus(reserva.status);
+          const status = NOMES_STATUS[reserva.status] || reserva.status;
           const observacoes = separarObservacoes(reserva.notes);
+          const podeCancelar = ['PENDING', 'APPROVED'].includes(reserva.status);
 
           return (
             <section className="agendamento-card" key={reserva.id}>
@@ -98,17 +100,52 @@ function MeusAgendamentos({ reservas, cancelar, carregando }) {
                 </p>
               )}
 
-              {['Pendente', 'Aprovada'].includes(status) && (
+              {observacoes.outras && (
+                <p>
+                  <strong>Observações:</strong> {observacoes.outras}
+                </p>
+              )}
+
+              {reserva.status === 'REJECTED' && reserva.rejection_reason && (
+                <p>
+                  <strong>Motivo da recusa:</strong> {reserva.rejection_reason}
+                </p>
+              )}
+
+              {podeCancelar && confirmandoId !== reserva.id && (
                 <button
                   className="botao-cancelar"
-                  onClick={() => {
-                    if (window.confirm('Deseja cancelar esta reserva?')) {
-                      cancelar(reserva.id);
-                    }
-                  }}
+                  onClick={() => setConfirmandoId(reserva.id)}
                 >
                   Cancelar reserva
                 </button>
+              )}
+
+              {podeCancelar && confirmandoId === reserva.id && (
+                <div>
+                  <p>
+                    <strong>Tem certeza que deseja cancelar esta reserva?</strong>
+                  </p>
+
+                  <div className="acoes-agenda">
+                    <button
+                      className="botao-voltar"
+                      onClick={() => setConfirmandoId(null)}
+                    >
+                      Não
+                    </button>
+
+                    <button
+                      className="botao-cancelar"
+                      onClick={() => {
+                        setConfirmandoId(null);
+                        cancelar(reserva.id);
+                      }}
+                    >
+                      Sim, cancelar
+                    </button>
+                  </div>
+                </div>
               )}
             </section>
           );
