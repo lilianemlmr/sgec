@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api';
+import '../../styles/calendario.css';
+
+const NOMES_MESES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
+
+const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 function paraMinutos(hora) {
   const [horas, minutos] = hora.substring(0, 5).split(':').map(Number);
@@ -21,20 +29,31 @@ function dataLocal(valor) {
   }).format(new Date(valor));
 }
 
+function montarData(ano, mes, dia) {
+  return `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+
+function diaDaSemana(dataTexto) {
+  const [ano, mes, dia] = dataTexto.split('-').map(Number);
+  return new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay();
+}
+
 function diaSeguinte(dataTexto) {
   const [ano, mes, dia] = dataTexto.split('-').map(Number);
   return new Date(Date.UTC(ano, mes - 1, dia + 1)).toISOString().slice(0, 10);
 }
 
 function Calendario({ espaco, aoSelecionar, voltar }) {
+  const hoje = dataLocal(new Date());
+  const [anoHoje, mesHoje] = hoje.split('-').map(Number);
+
+  const [mesVisivel, setMesVisivel] = useState({ ano: anoHoje, mes: mesHoje - 1 });
   const [data, setData] = useState('');
   const [horario, setHorario] = useState('');
   const [disponibilidades, setDisponibilidades] = useState([]);
   const [ocupados, setOcupados] = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
-
-  const hoje = dataLocal(new Date());
 
   useEffect(() => {
     async function carregarDisponibilidade() {
@@ -57,7 +76,6 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
 
       setCarregando(true);
       setErro('');
-      setHorario('');
 
       const inicioDoDia = encodeURIComponent(`${data}T00:00:00-03:00`);
       const fimDoDia = encodeURIComponent(`${diaSeguinte(data)}T00:00:00-03:00`);
@@ -78,14 +96,31 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
     carregarOcupados();
   }, [data, espaco?.id]);
 
+  const diasQueAbrem = new Set(
+    disponibilidades
+      .filter((item) => item.is_external_allowed)
+      .map((item) => Number(item.day_of_week))
+  );
+
+  function escolherDia(valor) {
+    setData(valor);
+    setHorario('');
+  }
+
+  function mudarMes(quantidade) {
+    setMesVisivel(({ ano, mes }) => {
+      const novo = new Date(Date.UTC(ano, mes + quantidade, 1));
+      return { ano: novo.getUTCFullYear(), mes: novo.getUTCMonth() };
+    });
+  }
+
   function gerarHorarios() {
     if (!data) return [];
 
-    const diaSemana = new Date(`${data}T12:00:00`).getDay();
     const agora = data === hoje ? paraMinutos(horarioLocal(new Date())) : -1;
 
     const janelas = disponibilidades.filter(
-      (item) => Number(item.day_of_week) === diaSemana && item.is_external_allowed
+      (item) => Number(item.day_of_week) === diaDaSemana(data) && item.is_external_allowed
     );
 
     const horariosGerados = [];
@@ -113,6 +148,10 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
     return [...new Set(horariosGerados)].sort();
   }
 
+  const { ano, mes } = mesVisivel;
+  const primeiroDiaSemana = new Date(Date.UTC(ano, mes, 1)).getUTCDay();
+  const totalDias = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  const estaNoMesAtual = ano === anoHoje && mes === mesHoje - 1;
   const horarios = gerarHorarios();
 
   return (
@@ -124,22 +163,64 @@ function Calendario({ espaco, aoSelecionar, voltar }) {
         <h2>{espaco.name}</h2>
         <p>Capacidade: {espaco.capacity} pessoas</p>
 
-        <label htmlFor="data">Data da reserva</label>
+        <div className="calendario">
+          <div className="calendario-cabecalho">
+            <button
+              type="button"
+              onClick={() => mudarMes(-1)}
+              disabled={estaNoMesAtual}
+              aria-label="Mês anterior"
+            >
+              ‹
+            </button>
 
-        <input
-          id="data"
-          type="date"
-          min={hoje}
-          value={data}
-          onChange={(e) => {
-            setData(e.target.value);
-            setHorario('');
-          }}
-        />
+            <strong>{NOMES_MESES[mes]} {ano}</strong>
+
+            <button
+              type="button"
+              onClick={() => mudarMes(1)}
+              aria-label="Próximo mês"
+            >
+              ›
+            </button>
+          </div>
+
+          <div className="calendario-grade">
+            {DIAS_SEMANA.map((nome) => (
+              <span key={nome} className="calendario-semana">{nome}</span>
+            ))}
+
+            {Array.from({ length: primeiroDiaSemana }, (_, indice) => (
+              <span key={`vazio-${indice}`} />
+            ))}
+
+            {Array.from({ length: totalDias }, (_, indice) => {
+              const dia = indice + 1;
+              const valor = montarData(ano, mes, dia);
+              const indisponivel = valor < hoje || !diasQueAbrem.has(diaDaSemana(valor));
+
+              const classes = ['calendario-dia'];
+              if (valor === hoje) classes.push('hoje');
+              if (valor === data) classes.push('selecionado');
+
+              return (
+                <button
+                  type="button"
+                  key={valor}
+                  className={classes.join(' ')}
+                  disabled={indisponivel}
+                  onClick={() => escolherDia(valor)}
+                >
+                  {dia}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {data && (
           <>
-            <h3>Horários disponíveis</h3>
+            <h3>Horários disponíveis em {data.split('-').reverse().join('/')}</h3>
 
             {carregando && <p>Consultando horários...</p>}
 
