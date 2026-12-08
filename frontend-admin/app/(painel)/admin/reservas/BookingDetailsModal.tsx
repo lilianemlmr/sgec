@@ -200,6 +200,14 @@ export function BookingDetailsModal({
         <dd>{formatDateTime(booking.end_datetime)}</dd>
         <dt>Duração</dt>
         <dd>{formatHours(durationHours(booking.start_datetime, booking.end_datetime))}</dd>
+        <dt>Equipamentos</dt>
+        <dd>
+          {booking.equipamentos && booking.equipamentos.length > 0 ? (
+            booking.equipamentos.map((item) => `${item.quantity}× ${item.name}`).join(", ")
+          ) : (
+            <span className="muted">Nenhum equipamento pedido</span>
+          )}
+        </dd>
         <dt>Observações</dt>
         <dd className={styles.preWrap}>{booking.notes || <span className="muted">Sem observações</span>}</dd>
         {booking.rejection_reason && (

@@ -3,6 +3,18 @@
 -- Todas consideram o fuso America/Sao_Paulo para "dia da semana" e "hora".
 -- =============================================================================
 
+-- Equipamentos pedidos em uma reserva: [{"name":..., "quantity":...}] ----------
+CREATE OR REPLACE FUNCTION fn_equipamentos_reserva(p_booking_id integer) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+  SELECT COALESCE(
+    jsonb_agg(jsonb_build_object('name', e.name, 'quantity', be.quantity) ORDER BY e.name),
+    '[]'::jsonb
+  )
+  FROM booking_equipment be
+  JOIN space_equipment e ON e.id = be.equipment_id
+  WHERE be.booking_id = p_booking_id
+$$;
+
 -- Fila de aprovação (painel do admin): pendentes, mais antigas primeiro -------
 CREATE OR REPLACE VIEW vw_fila_aprovacao AS
 SELECT b.id            AS booking_id,
@@ -10,6 +22,7 @@ SELECT b.id            AS booking_id,
        b.start_datetime,
        b.end_datetime,
        b.notes,
+       fn_equipamentos_reserva(b.id) AS equipamentos,
        s.id            AS space_id,
        s.name          AS space_name,
        s.type          AS space_type,
@@ -87,7 +100,7 @@ WHERE u.role = 'CLIENT'
 GROUP BY u.id, u.name, c.id, c.trade_name, c.corporate_name;
 
 -- Catálogo de espaços (tela "Catálogo de Espaços" do solicitante) --------------
--- Só espaços ativos; equipamentos vêm agregados em JSON: [{"name":..., "quantity":...}]
+-- Só espaços ativos; equipamentos vêm agregados em JSON: [{"id":..., "name":..., "quantity":...}]
 CREATE OR REPLACE VIEW vw_catalogo_espacos AS
 SELECT s.id,
        s.name,
@@ -96,7 +109,7 @@ SELECT s.id,
        s.description,
        s.terms_of_use,
        COALESCE(
-         jsonb_agg(jsonb_build_object('name', e.name, 'quantity', e.quantity) ORDER BY e.name)
+         jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'quantity', e.quantity) ORDER BY e.name)
            FILTER (WHERE e.id IS NOT NULL),
          '[]'::jsonb
        ) AS equipamentos

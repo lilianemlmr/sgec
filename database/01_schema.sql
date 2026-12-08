@@ -201,6 +201,17 @@ CREATE INDEX ix_bookings_space_ini ON bookings (space_id, start_datetime);   -- 
 CREATE INDEX ix_bookings_fila      ON bookings (created_at) WHERE status = 'PENDING'; -- fila de aprovação
 
 -- -----------------------------------------------------------------------------
+-- 6b. booking_equipment — equipamentos do espaço pedidos junto com a reserva
+-- -----------------------------------------------------------------------------
+CREATE TABLE booking_equipment (
+  booking_id    integer NOT NULL REFERENCES bookings(id),
+  equipment_id  integer NOT NULL REFERENCES space_equipment(id) ON DELETE CASCADE,
+  quantity      integer NOT NULL,
+  PRIMARY KEY (booking_id, equipment_id),
+  CONSTRAINT ck_booking_equipment_qtd CHECK (quantity > 0)
+);
+
+-- -----------------------------------------------------------------------------
 -- 7. booking_status_history — trilha de auditoria (preenchida por trigger)
 -- -----------------------------------------------------------------------------
 CREATE TABLE booking_status_history (

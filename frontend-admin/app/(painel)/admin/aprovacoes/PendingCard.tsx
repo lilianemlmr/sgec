@@ -90,6 +90,12 @@ export function PendingCard({
         <dd>{formatHours(hours)}</dd>
         <dt>Solicitado em</dt>
         <dd>{formatDateTime(booking.created_at)}</dd>
+        {booking.equipamentos && booking.equipamentos.length > 0 && (
+          <>
+            <dt>Equipamentos</dt>
+            <dd>{booking.equipamentos.map((item) => `${item.quantity}× ${item.name}`).join(", ")}</dd>
+          </>
+        )}
       </dl>
 
       {booking.notes ? (
