@@ -6,7 +6,7 @@
 -- (histórico para os relatórios) e a semana seguinte (fila de aprovação).
 -- =============================================================================
 
-TRUNCATE booking_status_history, booking_equipment, bookings, space_availability, space_equipment, spaces, users, companies
+TRUNCATE notificacoes, booking_status_history, booking_equipment, bookings, space_availability, space_equipment, spaces, users, companies
   RESTART IDENTITY CASCADE;
 
 -- Empresas (CNPJs válidos de teste) -------------------------------------------
@@ -153,4 +153,10 @@ UPDATE bookings b
    AND r.status_final <> 'PENDING';
 
 SELECT set_config('app.current_user_id', '', false);
+
+-- Só ficam as notificações das reservas que ainda estão pendentes
+DELETE FROM notificacoes n
+USING bookings b
+WHERE b.id = n.reserva_id AND b.status <> 'PENDING';
+
 DROP TABLE _seed_reservas, _seg;

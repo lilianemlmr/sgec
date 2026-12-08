@@ -7,6 +7,8 @@ import bookingRoutes from "./routes/bookings.js";
 import reportRoutes from "./routes/reports.js";
 import userRoutes from "./routes/users.js";
 import companyRoutes from "./routes/companies.js";
+import notificacaoRoutes from "./routes/notificacoes.js";
+import { iniciarOuvinte } from "./services/notificacoes.js";
 
 const app = express();
 
@@ -19,6 +21,7 @@ app.use("/bookings", bookingRoutes);
 app.use("/reports", reportRoutes);
 app.use("/users", userRoutes);
 app.use("/companies", companyRoutes);
+app.use("/admin/notificacoes", notificacaoRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
@@ -31,4 +34,5 @@ app.get("/health/db", async (req, res) => {
 
 app.listen(process.env.PORT, () => {
   console.log("Servidor rodando");
+  iniciarOuvinte();
 });
