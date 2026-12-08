@@ -12,6 +12,12 @@ psql -d sgec -v ON_ERROR_STOP=1 -f 07_testes.sql      # 58 testes de regras (ter
 ./08_teste_concorrencia.sh                            # duas sessões disputando o mesmo horário (bash)
 ```
 
+**Já tem o banco criado de antes?** Não precisa apagar: rode só a atualização, que mantém os dados e cria o que falta (equipamentos na reserva e notificações do admin):
+
+```bash
+psql -d sgec -v ON_ERROR_STOP=1 -f 09_atualizar_banco.sql
+```
+
 > ⚠ `06_seeds.sql` apaga os dados (TRUNCATE). Use só em desenvolvimento. Senha de todos os usuários de teste: `senha123`.
 
 | Arquivo | O que tem |
@@ -23,6 +29,7 @@ psql -d sgec -v ON_ERROR_STOP=1 -f 07_testes.sql      # 58 testes de regras (ter
 | `05_relatorios.sql` | `fn_taxa_ocupacao(inicio, fim)` + como manter relatórios consistentes |
 | `06_seeds.sql` | 2 empresas, 6 usuários, 6 espaços com equipamentos e termos de uso, janelas de disponibilidade, 16 reservas com datas relativas à semana atual |
 | `07_testes.sql` / `08_teste_concorrencia.sh` | Testes automáticos |
+| `09_atualizar_banco.sql` | Atualiza um banco antigo sem apagar dados (pode rodar mais de uma vez) |
 
 ## Modelo ER
 

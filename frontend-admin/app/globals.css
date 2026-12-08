@@ -944,3 +944,38 @@ a.icon-button { text-decoration: none; }
 .metric-detail.green {
   background: transparent;
 }
+
+/* --- Notificações em tempo real (sininho do topo) ------------------------- */
+.notif-wrap { position: relative; }
+.notif-count { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; display: grid; place-items: center; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: var(--acao, #c23a4d); color: #fff; font-size: 10px; font-weight: 800; line-height: 1; }
+.notif-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: 380px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgb(15 23 42 / 18%); animation: fade-in 140ms ease; }
+.notif-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; }
+.notif-header strong { display: block; font-size: 15px; color: var(--navy); }
+.notif-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.notif-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b2; }
+.notif-status-ao-vivo .notif-status-dot { background: #2f9e5b; box-shadow: 0 0 0 3px rgb(47 158 91 / 18%); }
+.notif-status-conectando .notif-status-dot { background: var(--abadeus-laranja, #f0a040); }
+.notif-status-offline .notif-status-dot { background: #e66b62; }
+.notif-link { border: 0; padding: 0; background: none; color: var(--abadeus-azul, #236786); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.notif-link:hover { text-decoration: underline; }
+.notif-tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.notif-tabs button { border: 0; border-bottom: 2px solid transparent; padding: 8px 8px 9px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.notif-tabs button.active { border-bottom-color: var(--abadeus-laranja, #f0a040); color: var(--navy); }
+.notif-list { max-height: min(520px, calc(100vh - 260px)); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.notif-item { width: 100%; display: flex; align-items: flex-start; gap: 11px; border: 0; border-bottom: 1px solid #f0f2f6; padding: 12px 16px; background: #fff; text-align: left; font: inherit; cursor: pointer; }
+.notif-item:hover { background: #f7f9fc; }
+.notif-item-nova { background: #fdf8f1; }
+.notif-icon { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; }
+.notif-icon svg { width: 16px; height: 16px; }
+.notif-icon-criada { background: #e4f4ea; color: #2f9e5b; }
+.notif-icon-cancelada { background: var(--acao-suave, #fdecee); color: var(--acao, #c23a4d); }
+.notif-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.notif-tipo { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.notif-msg { color: var(--navy); font-size: 13px; line-height: 1.4; }
+.notif-time { color: var(--muted); font-size: 11px; }
+.notif-unread { width: 8px; height: 8px; flex-shrink: 0; margin-top: 6px; border-radius: 50%; background: var(--abadeus-laranja, #f0a040); }
+.notif-vazio, .notif-erro { margin: 0; padding: 28px 16px; color: var(--muted); font-size: 13px; text-align: center; }
+.notif-erro { padding: 10px 16px; color: #b3261e; }
+.notif-footer { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 11px; border-top: 1px solid var(--line); color: var(--abadeus-azul, #236786); font-size: 13px; font-weight: 700; text-decoration: none; }
+.notif-footer svg { width: 14px; height: 14px; }
+.notif-footer:hover { background: #f7f9fc; }
