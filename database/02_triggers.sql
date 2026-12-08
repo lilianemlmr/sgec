@@ -20,7 +20,7 @@ BEGIN
   RETURN NEW;
 END $$;
 
-CREATE TRIGGER trg_bookings_updated_at
+CREATE OR REPLACE TRIGGER trg_bookings_updated_at
   BEFORE UPDATE ON bookings
   FOR EACH ROW EXECUTE FUNCTION fn_set_updated_at();
 
@@ -44,7 +44,7 @@ BEGIN
     USING ERRCODE = 'SG001';
 END $$;
 
-CREATE TRIGGER trg_bookings_valida_transicao
+CREATE OR REPLACE TRIGGER trg_bookings_valida_transicao
   BEFORE UPDATE OF status ON bookings
   FOR EACH ROW EXECUTE FUNCTION fn_bookings_valida_transicao();
 
@@ -68,7 +68,7 @@ BEGIN
   RETURN NULL;   -- AFTER trigger: o retorno é ignorado
 END $$;
 
-CREATE TRIGGER trg_bookings_historico
+CREATE OR REPLACE TRIGGER trg_bookings_historico
   AFTER INSERT OR UPDATE OF status ON bookings
   FOR EACH ROW EXECUTE FUNCTION fn_bookings_historico();
 
@@ -80,7 +80,7 @@ BEGIN
     USING ERRCODE = 'SG006';
 END $$;
 
-CREATE TRIGGER trg_history_imutavel
+CREATE OR REPLACE TRIGGER trg_history_imutavel
   BEFORE UPDATE OR DELETE ON booking_status_history
   FOR EACH ROW EXECUTE FUNCTION fn_history_imutavel();
 
@@ -135,6 +135,6 @@ BEGIN
   RETURN NULL;
 END $$;
 
-CREATE TRIGGER trg_bookings_notificar
+CREATE OR REPLACE TRIGGER trg_bookings_notificar
   AFTER INSERT OR UPDATE OF status ON bookings
   FOR EACH ROW EXECUTE FUNCTION fn_bookings_notificar();
