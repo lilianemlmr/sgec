@@ -16,7 +16,9 @@ import { clearSession, parseSession, readSessionRaw, subscribeSession, type Sess
 import { initials } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 import type { PendingBooking } from "@/lib/types";
+import { useNotificacoes } from "@/lib/useNotificacoes";
 import { Icon, type IconName } from "./Icon";
+import { NotificationBell } from "./NotificationBell";
 import { LoadingBlock } from "./ui";
 
 // -----------------------------------------------------------------------------
@@ -39,7 +41,7 @@ type Toast = { id: number; message: string; tone: ToastTone };
 type PanelContextValue = {
   session: Session;
   /** Mostra um aviso rápido no canto da tela. */
-  toast: (message: string, tone?: ToastTone) => void;
+  toast: (message: string, tone?: ToastTone, duration?: number) => void;
   /** Recarrega o número de pendentes do menu (chame depois de aprovar/recusar). */
   refreshPending: () => void;
   pendingCount: number | undefined;
@@ -106,6 +108,9 @@ const NAV: NavItem[] = [
   },
 ];
 
+/** Tempo que o aviso de notificação fica na tela. */
+const AVISO_NOTIFICACAO_MS = 5000;
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -159,11 +164,17 @@ function Panel({ session, children }: { session: Session; children: ReactNode })
   const pendingCount = pending.data?.length;
   const refreshPending = pending.reload;
 
-  const toast = useCallback((message: string, tone: ToastTone = "success") => {
+  const toast = useCallback((message: string, tone: ToastTone = "success", duration = 4500) => {
     const id = Math.floor(performance.now() * 1000);
     setToasts((list) => [...list, { id, message, tone }]);
-    window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4500);
+    window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), duration);
   }, []);
+
+  // Notificação em tempo real: aviso de 5 s no canto e atualiza o contador de pendentes do menu.
+  const notificacoes = useNotificacoes((n) => {
+    toast(n.mensagem, "info", AVISO_NOTIFICACAO_MS);
+    refreshPending();
+  });
 
   const contextValue = useMemo(
     () => ({ session, toast, refreshPending, pendingCount }),
@@ -245,10 +256,7 @@ function Panel({ session, children }: { session: Session; children: ReactNode })
               {current && <p className="topbar-subtitle">{current.subtitle}</p>}
             </div>
             <div className="topbar-actions">
-              <Link className="icon-button" href="/admin/aprovacoes" aria-label="Solicitações pendentes">
-                <Icon name="bell" />
-                {pendingCount ? <span className="notification-dot" /> : null}
-              </Link>
+              <NotificationBell {...notificacoes} />
               {pathname !== "/admin/agenda" && (
                 <Link className="new-button" href="/admin/agenda">
                   <Icon name="plus" />

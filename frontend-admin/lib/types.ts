@@ -221,3 +221,15 @@ export type CompanyRow = {
 export type CompanyDetail = Omit<CompanyRow, "total_usuarios" | "total_reservas" | "aprovadas"> & {
   users: { id: number; name: string; email: string; role: Role; cpf_cnpj: string | null; created_at: string }[];
 };
+/** GET /admin/notificacoes e evento "notificacao" do stream (sem `lida` no stream). */
+export type Notificacao = {
+  id: number;
+  tipo: "reserva_criada" | "reserva_cancelada";
+  reserva_id: number;
+  espaco: string;
+  solicitante: string;
+  inicio: string;
+  mensagem: string;
+  criada_em: string;
+  lida: boolean;
+};
