@@ -4,10 +4,12 @@
 --   2) validação de transição de status
 --   3) histórico de status (auditoria)
 --   4) histórico imutável (sem UPDATE/DELETE)
+--   5) notificações ao admin (tabela notificacoes + pg_notify no canal 'reservas')
 -- Códigos de erro próprios (SQLSTATE) usados no projeto — ver README:
 --   SG001 transição inválida | SG002 fora da disponibilidade | SG003 espaço inativo
 --   SG004 horário no passado | SG005 reserva não encontrada | SG006 sem permissão
 --   SG007 conflito de horário | SG008 justificativa obrigatória
+--   SG009 equipamento de outro espaço | SG010 quantidade de equipamento inválida
 -- =============================================================================
 
 -- 1) updated_at ---------------------------------------------------------------
@@ -81,3 +83,58 @@ END $$;
 CREATE TRIGGER trg_history_imutavel
   BEFORE UPDATE OR DELETE ON booking_status_history
   FOR EACH ROW EXECUTE FUNCTION fn_history_imutavel();
+
+-- 5) Notificações ao admin ----------------------------------------------------
+--    Reserva criada ou cancelada por quem não é ADMIN: grava em notificacoes e
+--    avisa no canal 'reservas'. O pg_notify só é entregue depois do COMMIT.
+CREATE OR REPLACE FUNCTION fn_bookings_notificar() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_ator     integer := COALESCE(nullif(current_setting('app.current_user_id', true), '')::integer, NEW.user_id);
+  v_tipo     text;
+  v_espaco   text;
+  v_nome     text;
+  v_quando   text;
+  v_notif    notificacoes%ROWTYPE;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    v_tipo := 'reserva_criada';
+  ELSIF NEW.status = 'CANCELLED' AND OLD.status <> 'CANCELLED' THEN
+    v_tipo := 'reserva_cancelada';
+  ELSE
+    RETURN NULL;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM users WHERE id = v_ator AND role = 'ADMIN') THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT name INTO v_espaco FROM spaces WHERE id = NEW.space_id;
+  SELECT name INTO v_nome   FROM users  WHERE id = NEW.user_id;
+  v_quando := to_char(NEW.start_datetime AT TIME ZONE 'America/Sao_Paulo', 'DD/MM "às" HH24:MI');
+
+  INSERT INTO notificacoes (tipo, reserva_id, mensagem)
+  VALUES (v_tipo, NEW.id,
+          CASE v_tipo
+            WHEN 'reserva_criada' THEN format('%s solicitou %s para %s', v_nome, v_espaco, v_quando)
+            ELSE format('%s cancelou a reserva de %s em %s', v_nome, v_espaco, v_quando)
+          END)
+  RETURNING * INTO v_notif;
+
+  PERFORM pg_notify('reservas', json_build_object(
+    'id',          v_notif.id,
+    'tipo',        v_notif.tipo,
+    'reserva_id',  v_notif.reserva_id,
+    'espaco',      v_espaco,
+    'solicitante', v_nome,
+    'inicio',      NEW.start_datetime,
+    'mensagem',    v_notif.mensagem,
+    'criada_em',   v_notif.criada_em
+  )::text);
+
+  RETURN NULL;
+END $$;
+
+CREATE TRIGGER trg_bookings_notificar
+  AFTER INSERT OR UPDATE OF status ON bookings
+  FOR EACH ROW EXECUTE FUNCTION fn_bookings_notificar();

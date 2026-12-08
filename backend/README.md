@@ -92,6 +92,40 @@ Legenda: 🔓 pública · 🔐 qualquer usuário logado · 👑 só ADMIN
 - Nas respostas, `equipamentos` vem como `[{ name, quantity }]`.
 - Reserva de cliente precisa estar dentro de uma janela liberada para uso externo e começar e terminar no mesmo dia.
 
+### Notificações do admin — `/admin/notificacoes`
+
+| Método | Rota | Acesso | Parâmetros | Resposta |
+|---|---|---|---|---|
+| GET | `/admin/notificacoes/stream` | 👑 | `?token=<token>` (o `EventSource` não envia header) | Stream SSE com eventos `notificacao` |
+| GET | `/admin/notificacoes` | 👑 | `?lidas=false` ou `?lidas=true` (opcional) | Últimas 50 notificações |
+| PATCH | `/admin/notificacoes/:id/lida` | 👑 | — | Notificação marcada como lida |
+
+- O banco gera uma notificação quando um solicitante **cria** ou **cancela** uma reserva (ações do próprio ADMIN não geram). A API escuta o canal `reservas` do PostgreSQL com uma conexão própria e repassa cada aviso para os painéis conectados.
+- Formato de cada notificação (no stream, em `data`, e na lista):
+
+```json
+{
+  "id": 42,
+  "tipo": "reserva_criada",
+  "reserva_id": 118,
+  "espaco": "Sala de Reunião A",
+  "solicitante": "Ana Autônoma",
+  "inicio": "2026-12-10T14:00:00-03:00",
+  "mensagem": "Ana Autônoma solicitou Sala de Reunião A para 10/12 às 14:00",
+  "criada_em": "2026-12-07T16:32:10-03:00"
+}
+```
+
+- `tipo`: `reserva_criada` ou `reserva_cancelada`. A lista inclui também `lida`.
+- Exemplo no painel:
+
+```javascript
+const stream = new EventSource(`http://localhost:3000/admin/notificacoes/stream?token=${token}`);
+stream.addEventListener("notificacao", (evento) => {
+  const notificacao = JSON.parse(evento.data);
+});
+```
+
 ### Usuários — `/users`
 
 | Método | Rota | Acesso | Parâmetros | Resposta |
