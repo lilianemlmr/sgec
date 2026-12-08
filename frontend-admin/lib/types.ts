@@ -40,10 +40,17 @@ export type Booking = {
   updated_at: string;
 };
 
+/** Equipamento pedido junto com a reserva. */
+export type BookedEquipment = {
+  name: string;
+  quantity: number;
+};
+
 /** GET /bookings (admin) — booking + nomes. */
 export type BookingWithNames = Booking & {
   space_name: string;
   user_name: string;
+  equipamentos?: BookedEquipment[];
 };
 
 /** GET /bookings/pending — linha da view vw_fila_aprovacao. */
@@ -53,6 +60,7 @@ export type PendingBooking = {
   start_datetime: string;
   end_datetime: string;
   notes: string | null;
+  equipamentos?: BookedEquipment[];
   space_id: number;
   space_name: string;
   space_type: SpaceType;

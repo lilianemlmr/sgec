@@ -10,12 +10,16 @@
 -- Regras: espaço ativo, início no futuro, solicitante externo só dentro das
 -- janelas is_external_allowed (mesmo dia local), sem sobreposição (garantido
 -- pela EXCLUSION CONSTRAINT mesmo com concorrência).
+-- p_equipamentos: [{"equipment_id": 1, "quantity": 2}, ...] com equipamentos do próprio espaço.
+DROP FUNCTION IF EXISTS criar_reserva(integer, integer, timestamptz, timestamptz, text);
+
 CREATE OR REPLACE FUNCTION criar_reserva(
   p_user_id   integer,
   p_space_id  integer,
   p_inicio    timestamptz,
   p_fim       timestamptz,
-  p_observacoes text DEFAULT NULL
+  p_observacoes text DEFAULT NULL,
+  p_equipamentos jsonb DEFAULT '[]'
 ) RETURNS bookings
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -25,6 +29,7 @@ DECLARE
   v_booking bookings%ROWTYPE;
   v_ini_loc timestamp := p_inicio AT TIME ZONE v_tz;
   v_fim_loc timestamp := p_fim    AT TIME ZONE v_tz;
+  v_item    record;
 BEGIN
   SELECT * INTO v_user FROM users WHERE id = p_user_id;
   IF NOT FOUND THEN
@@ -67,6 +72,25 @@ BEGIN
     RAISE EXCEPTION 'Já existe reserva (pendente ou aprovada) nesse horário'
       USING ERRCODE = 'SG007';
   END;
+
+  -- Equipamentos pedidos: precisam ser do espaço e caber na quantidade cadastrada
+  FOR v_item IN
+    SELECT p.equipment_id, p.quantity, e.space_id, e.name, e.quantity AS disponivel
+    FROM jsonb_to_recordset(coalesce(p_equipamentos, '[]')) AS p(equipment_id integer, quantity integer)
+    LEFT JOIN space_equipment e ON e.id = p.equipment_id
+  LOOP
+    IF v_item.space_id IS DISTINCT FROM p_space_id THEN
+      RAISE EXCEPTION 'Equipamento % não pertence a este espaço', v_item.equipment_id
+        USING ERRCODE = 'SG009';
+    END IF;
+    IF v_item.quantity IS NULL OR v_item.quantity < 1 OR v_item.quantity > v_item.disponivel THEN
+      RAISE EXCEPTION 'Quantidade inválida para %: o espaço tem %', v_item.name, v_item.disponivel
+        USING ERRCODE = 'SG010';
+    END IF;
+
+    INSERT INTO booking_equipment (booking_id, equipment_id, quantity)
+    VALUES (v_booking.id, v_item.equipment_id, v_item.quantity);
+  END LOOP;
 
   RETURN v_booking;
 END $$;
@@ -150,3 +174,4 @@ BEGIN
   UPDATE bookings SET status = 'CANCELLED' WHERE id = p_booking_id RETURNING * INTO v_booking;
   RETURN v_booking;
 END $$;
+

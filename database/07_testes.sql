@@ -91,6 +91,30 @@ SELECT criar_reserva(pg_temp.uid('paulo@exemplo.com'), pg_temp.sid('Sala de Reun
 SELECT criar_reserva(pg_temp.uid('paulo@exemplo.com'), pg_temp.sid('Sala de Reunião B'), pg_temp.hora('13:00'), pg_temp.hora('14:00'));
 SELECT pg_temp.afirmar(true, 'reservas encostadas (16–17 e 13–14) permitidas');
 
+-- Equipamentos pedidos na reserva
+CREATE FUNCTION pg_temp.eid(p_espaco text, p_nome text) RETURNS integer LANGUAGE sql AS
+  $$ SELECT e.id FROM space_equipment e JOIN spaces s ON s.id = e.space_id WHERE s.name = p_espaco AND e.name = p_nome $$;
+
+CREATE TEMP TABLE _re AS
+SELECT * FROM criar_reserva(pg_temp.uid('ana@exemplo.com'), pg_temp.sid('Sala de Reunião B'),
+                            pg_temp.hora('11:00'), pg_temp.hora('12:00'), 'com projetor',
+                            jsonb_build_array(jsonb_build_object('equipment_id', pg_temp.eid('Sala de Reunião B', 'Projetor'), 'quantity', 1)));
+SELECT pg_temp.afirmar(fn_equipamentos_reserva((SELECT id FROM _re)) = '[{"name": "Projetor", "quantity": 1}]'::jsonb,
+                       'equipamento pedido fica gravado na reserva');
+SELECT pg_temp.esperar_erro(
+  format('SELECT criar_reserva(%s, %s, %L, %L, NULL, %L)', pg_temp.uid('ana@exemplo.com'), pg_temp.sid('Sala de Reunião B'),
+         pg_temp.hora('12:00'), pg_temp.hora('13:00'),
+         jsonb_build_array(jsonb_build_object('equipment_id', pg_temp.eid('Laboratório de Biologia', 'Microscópio'), 'quantity', 1))),
+  'SG009', 'equipamento de outro espaço bloqueado');
+SELECT pg_temp.esperar_erro(
+  format('SELECT criar_reserva(%s, %s, %L, %L, NULL, %L)', pg_temp.uid('ana@exemplo.com'), pg_temp.sid('Sala de Reunião B'),
+         pg_temp.hora('12:00'), pg_temp.hora('13:00'),
+         jsonb_build_array(jsonb_build_object('equipment_id', pg_temp.eid('Sala de Reunião B', 'Projetor'), 'quantity', 2))),
+  'SG010', 'quantidade maior que a do espaço bloqueada');
+SELECT pg_temp.afirmar((SELECT count(*) FROM bookings WHERE space_id = pg_temp.sid('Sala de Reunião B')
+                          AND start_datetime = pg_temp.hora('12:00')) = 0,
+                       'reserva com equipamento inválido não fica gravada');
+
 -- Mesmo horário em OUTRO espaço é permitido
 SELECT criar_reserva(pg_temp.uid('paulo@exemplo.com'), pg_temp.sid('Sala de Reunião A'), pg_temp.hora('14:00'), pg_temp.hora('16:00'));
 SELECT pg_temp.afirmar(true, 'mesmo horário em outro espaço permitido');

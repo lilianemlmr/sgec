@@ -6,6 +6,7 @@ import { TIPOS_ESPACO } from '../../utils/formatacao';
 
 function Reserva({ espaco, escolha, voltar, aoConcluir }) {
   const [participantes, setParticipantes] = useState(1);
+  const [equipamentos, setEquipamentos] = useState({});
   const [finalidade, setFinalidade] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
@@ -13,6 +14,15 @@ function Reserva({ espaco, escolha, voltar, aoConcluir }) {
   const tipo = TIPOS_ESPACO[espaco.type];
   const quantidade = Number(participantes);
   const participantesInvalido = !quantidade || quantidade < 1 || quantidade > espaco.capacity;
+  const disponiveis = espaco.equipamentos ?? [];
+  const pedidos = disponiveis
+    .map((item) => ({ equipment_id: item.id, quantity: Number(equipamentos[item.id] || 0), maximo: item.quantity }))
+    .filter((item) => item.quantity > 0);
+  const equipamentosInvalido = pedidos.some((item) => item.quantity > item.maximo || !Number.isInteger(item.quantity));
+
+  function alterarEquipamento(id, valor) {
+    setEquipamentos((atual) => ({ ...atual, [id]: valor }));
+  }
 
   async function confirmar(evento) {
     evento.preventDefault();
@@ -26,7 +36,8 @@ function Reserva({ espaco, escolha, voltar, aoConcluir }) {
           space_id: espaco.id,
           start_datetime: `${escolha.data}T${escolha.inicio}:00-03:00`,
           end_datetime: `${escolha.data}T${escolha.fim}:00-03:00`,
-          notes: `Finalidade: ${finalidade.trim()}\nParticipantes: ${quantidade}`
+          notes: `Finalidade: ${finalidade.trim()}\nParticipantes: ${quantidade}`,
+          equipment: pedidos.map(({ equipment_id, quantity }) => ({ equipment_id, quantity }))
         })
       });
 
@@ -114,6 +125,26 @@ function Reserva({ espaco, escolha, voltar, aoConcluir }) {
             </label>
           </div>
 
+          {disponiveis.length > 0 && (
+            <div className="form-grid">
+              <p className="field-label field-full">Equipamentos (opcional)</p>
+              {disponiveis.map((item) => (
+                <label className="field" key={item.id}>
+                  <span className="field-label">{item.name}</span>
+                  <input
+                    className="input"
+                    type="number"
+                    min="0"
+                    max={item.quantity}
+                    value={equipamentos[item.id] ?? 0}
+                    onChange={(e) => alterarEquipamento(item.id, e.target.value)}
+                  />
+                  <span className="field-hint">Disponível: {item.quantity}</span>
+                </label>
+              ))}
+            </div>
+          )}
+
           {espaco.terms_of_use && (
             <Alerta tipo="info">
               <strong>Termos de uso:</strong> {espaco.terms_of_use}
@@ -133,7 +164,7 @@ function Reserva({ espaco, escolha, voltar, aoConcluir }) {
           <button
             className="btn btn-primary"
             type="submit"
-            disabled={enviando || participantesInvalido || !finalidade.trim()}
+            disabled={enviando || participantesInvalido || equipamentosInvalido || !finalidade.trim()}
           >
             {enviando ? 'Enviando...' : 'Confirmar reserva'}
           </button>

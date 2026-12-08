@@ -2,11 +2,11 @@
 -- 06_seeds.sql — Dados de teste (APENAS DESENVOLVIMENTO)
 -- ⚠ Apaga tudo e recarrega (TRUNCATE). Não rode em banco com dados reais.
 -- Todos os usuários têm a senha:  senha123   (hash bcrypt abaixo)
--- Datas fixas de nov/2026 (semana 02–06, 09–13 e 16–20) para os relatórios
--- terem histórico e a fila de aprovação ter pendências.
+-- Datas relativas à semana em que o script roda: duas semanas anteriores
+-- (histórico para os relatórios) e a semana seguinte (fila de aprovação).
 -- =============================================================================
 
-TRUNCATE booking_status_history, bookings, space_availability, space_equipment, spaces, users, companies
+TRUNCATE booking_status_history, booking_equipment, bookings, space_availability, space_equipment, spaces, users, companies
   RESTART IDENTITY CASCADE;
 
 -- Empresas (CNPJs válidos de teste) -------------------------------------------
@@ -92,26 +92,34 @@ CREATE TEMP TABLE _seed_reservas (
   espaco text, email text, ini timestamptz, fim timestamptz,
   obs text, status_final text, motivo text
 );
+
+-- Segunda-feira da semana atual (fuso de Brasília)
+CREATE TEMP TABLE _seg AS
+SELECT date_trunc('week', now() AT TIME ZONE 'America/Sao_Paulo')::date AS seg;
+
+CREATE FUNCTION pg_temp.dia(p_dias integer, p_hora text) RETURNS timestamptz LANGUAGE sql AS
+  $$ SELECT ((SELECT seg FROM _seg) + p_dias + p_hora::time) AT TIME ZONE 'America/Sao_Paulo' $$;
+
 INSERT INTO _seed_reservas VALUES
-  -- semana passada (02–06/11) e retrasada (09–13/11): histórico aprovado
-  ('Sala de Reunião A',         'ana@exemplo.com',    '2026-11-03 09:00-03', '2026-11-03 11:00-03', 'Reunião com cliente',                  'APPROVED',  NULL),
-  ('Laboratório de Eletrônica', 'paulo@exemplo.com',  '2026-11-04 14:00-03', '2026-11-04 17:00-03', 'Precisa de osciloscópio e kit de solda', 'APPROVED',  NULL),
-  ('Coworking Open Space',      'bruno@alfatech.com', '2026-11-05 08:00-03', '2026-11-05 12:00-03', 'Equipe de 5 pessoas',                  'APPROVED',  NULL),
-  ('Laboratório de Biologia',   'carla@betalab.com',  '2026-11-05 14:00-03', '2026-11-05 18:00-03', 'Análise de amostras',                  'APPROVED',  NULL),
-  ('Sala de Reunião A',         'bruno@alfatech.com', '2026-11-10 10:00-03', '2026-11-10 12:00-03', 'Planejamento trimestral',               'APPROVED',  NULL),
-  ('Coworking Open Space',      'ana@exemplo.com',    '2026-11-10 08:00-03', '2026-11-10 17:00-03', NULL,                                   'APPROVED',  NULL),
-  ('Laboratório de Eletrônica', 'bruno@alfatech.com', '2026-11-11 08:00-03', '2026-11-11 12:00-03', 'Testes de protótipo',                  'APPROVED',  NULL),
-  ('Laboratório de Biologia',   'carla@betalab.com',  '2026-11-12 08:00-03', '2026-11-12 12:00-03', 'Cultura de células',                   'APPROVED',  NULL),
-  ('Sala de Reunião A',         'paulo@exemplo.com',  '2026-11-13 14:00-03', '2026-11-13 16:00-03', 'Orientação de projeto',                'APPROVED',  NULL),
+  -- duas semanas atrás e semana passada: histórico aprovado
+  ('Sala de Reunião A',         'ana@exemplo.com',    pg_temp.dia(-13, '09:00'), pg_temp.dia(-13, '11:00'), 'Reunião com cliente',                  'APPROVED',  NULL),
+  ('Laboratório de Eletrônica', 'paulo@exemplo.com',  pg_temp.dia(-12, '14:00'), pg_temp.dia(-12, '17:00'), 'Precisa de osciloscópio e kit de solda', 'APPROVED',  NULL),
+  ('Coworking Open Space',      'bruno@alfatech.com', pg_temp.dia(-11, '08:00'), pg_temp.dia(-11, '12:00'), 'Equipe de 5 pessoas',                  'APPROVED',  NULL),
+  ('Laboratório de Biologia',   'carla@betalab.com',  pg_temp.dia(-11, '14:00'), pg_temp.dia(-11, '18:00'), 'Análise de amostras',                  'APPROVED',  NULL),
+  ('Sala de Reunião A',         'bruno@alfatech.com', pg_temp.dia( -6, '10:00'), pg_temp.dia( -6, '12:00'), 'Planejamento trimestral',               'APPROVED',  NULL),
+  ('Coworking Open Space',      'ana@exemplo.com',    pg_temp.dia( -6, '08:00'), pg_temp.dia( -6, '17:00'), NULL,                                   'APPROVED',  NULL),
+  ('Laboratório de Eletrônica', 'bruno@alfatech.com', pg_temp.dia( -5, '08:00'), pg_temp.dia( -5, '12:00'), 'Testes de protótipo',                  'APPROVED',  NULL),
+  ('Laboratório de Biologia',   'carla@betalab.com',  pg_temp.dia( -4, '08:00'), pg_temp.dia( -4, '12:00'), 'Cultura de células',                   'APPROVED',  NULL),
+  ('Sala de Reunião A',         'paulo@exemplo.com',  pg_temp.dia( -3, '14:00'), pg_temp.dia( -3, '16:00'), 'Orientação de projeto',                'APPROVED',  NULL),
   -- recusada e cancelada
-  ('Laboratório de Eletrônica', 'ana@exemplo.com',    '2026-11-12 14:00-03', '2026-11-12 18:00-03', 'Montagem de placa',                    'REJECTED',  'Equipamento em calibração nesse período'),
-  ('Coworking Open Space',      'paulo@exemplo.com',  '2026-11-13 08:00-03', '2026-11-13 12:00-03', NULL,                                   'CANCELLED', NULL),
-  -- semana que vem (16–20/11): aprovadas e pendentes
-  ('Sala de Reunião A',         'carla@betalab.com',  '2026-11-17 09:00-03', '2026-11-17 11:00-03', 'Apresentação de resultados',           'APPROVED',  NULL),
-  ('Laboratório de Eletrônica', 'paulo@exemplo.com',  '2026-11-18 08:00-03', '2026-11-18 11:00-03', 'Kit de solda e multímetro',            'PENDING',   NULL),
-  ('Laboratório de Biologia',   'carla@betalab.com',  '2026-11-19 08:00-03', '2026-11-19 12:00-03', 'Microscópio x2',                       'PENDING',   NULL),
-  ('Coworking Open Space',      'bruno@alfatech.com', '2026-11-19 08:00-03', '2026-11-19 18:00-03', 'Sprint da equipe',                     'PENDING',   NULL),
-  ('Sala de Reunião A',         'ana@exemplo.com',    '2026-11-20 15:00-03', '2026-11-20 16:00-03', NULL,                                   'PENDING',   NULL);
+  ('Laboratório de Eletrônica', 'ana@exemplo.com',    pg_temp.dia( -4, '14:00'), pg_temp.dia( -4, '18:00'), 'Montagem de placa',                    'REJECTED',  'Equipamento em calibração nesse período'),
+  ('Coworking Open Space',      'paulo@exemplo.com',  pg_temp.dia( -3, '08:00'), pg_temp.dia( -3, '12:00'), NULL,                                   'CANCELLED', NULL),
+  -- semana que vem: aprovadas e pendentes
+  ('Sala de Reunião A',         'carla@betalab.com',  pg_temp.dia(  8, '09:00'), pg_temp.dia(  8, '11:00'), 'Apresentação de resultados',           'APPROVED',  NULL),
+  ('Laboratório de Eletrônica', 'paulo@exemplo.com',  pg_temp.dia(  9, '08:00'), pg_temp.dia(  9, '11:00'), 'Kit de solda e multímetro',            'PENDING',   NULL),
+  ('Laboratório de Biologia',   'carla@betalab.com',  pg_temp.dia( 10, '08:00'), pg_temp.dia( 10, '12:00'), 'Microscópio x2',                       'PENDING',   NULL),
+  ('Coworking Open Space',      'bruno@alfatech.com', pg_temp.dia( 10, '08:00'), pg_temp.dia( 10, '18:00'), 'Sprint da equipe',                     'PENDING',   NULL),
+  ('Sala de Reunião A',         'ana@exemplo.com',    pg_temp.dia( 11, '15:00'), pg_temp.dia( 11, '16:00'), NULL,                                   'PENDING',   NULL);
 
 INSERT INTO bookings (space_id, user_id, start_datetime, end_datetime, notes)
 SELECT s.id, u.id, r.ini, r.fim, r.obs
@@ -119,6 +127,18 @@ FROM _seed_reservas r
 JOIN spaces s ON s.name  = r.espaco
 JOIN users  u ON u.email = r.email
 ORDER BY r.ini;
+
+-- Equipamentos pedidos junto com algumas reservas
+INSERT INTO booking_equipment (booking_id, equipment_id, quantity)
+SELECT b.id, e.id, v.qtd
+FROM (VALUES
+  ('Laboratório de Eletrônica', pg_temp.dia(9, '08:00'),  'Kit de solda', 2),
+  ('Laboratório de Eletrônica', pg_temp.dia(9, '08:00'),  'Osciloscópio', 1),
+  ('Laboratório de Biologia',   pg_temp.dia(10, '08:00'), 'Microscópio',  2)
+) AS v(espaco, ini, equip, qtd)
+JOIN spaces s          ON s.name = v.espaco
+JOIN bookings b        ON b.space_id = s.id AND b.start_datetime = v.ini
+JOIN space_equipment e ON e.space_id = s.id AND e.name = v.equip;
 
 -- A partir daqui "quem está agindo" é a gestora
 SELECT set_config('app.current_user_id', (SELECT id::text FROM users WHERE email = 'gestor@sgec.local'), false);
@@ -133,4 +153,4 @@ UPDATE bookings b
    AND r.status_final <> 'PENDING';
 
 SELECT set_config('app.current_user_id', '', false);
-DROP TABLE _seed_reservas;
+DROP TABLE _seed_reservas, _seg;

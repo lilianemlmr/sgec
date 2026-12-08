@@ -58,7 +58,7 @@ Legenda: 🔓 pública · 🔐 qualquer usuário logado · 👑 só ADMIN
 
 | Método | Rota | Acesso | Corpo / parâmetros | Resposta |
 |---|---|---|---|---|
-| GET | `/spaces` | 🔐 | `?all=true` (ADMIN) inclui inativos | Lista de espaços ativos com `equipamentos` (com `?all=true`, cada equipamento vem com `id`) |
+| GET | `/spaces` | 🔐 | `?all=true` (ADMIN) inclui inativos | Lista de espaços ativos com `equipamentos` (`id`, `name`, `quantity`) |
 | GET | `/spaces/:id` | 🔐 | — | Espaço com `equipamentos` (com `id`) e `availability`. ADMIN também vê espaços desativados |
 | GET | `/spaces/:id/schedule` | 🔐 | `?from=2026-12-01&to=2026-12-31` | Horários ocupados: `{ booking_id, start_datetime, end_datetime, status }` |
 | POST | `/spaces` | 👑 | `{ name, type, capacity, description, terms_of_use }` | Espaço criado (201) |
@@ -77,17 +77,19 @@ Legenda: 🔓 pública · 🔐 qualquer usuário logado · 👑 só ADMIN
 
 | Método | Rota | Acesso | Corpo / parâmetros | Resposta |
 |---|---|---|---|---|
-| POST | `/bookings` | 🔐 | `{ space_id, start_datetime, end_datetime, notes }` | Reserva criada com status `PENDING` (201) |
-| GET | `/bookings/me` | 🔐 | — | Reservas do usuário logado, com `space_name` |
+| POST | `/bookings` | 🔐 | `{ space_id, start_datetime, end_datetime, notes, equipment: [{ equipment_id, quantity }] }` | Reserva criada com status `PENDING` (201) |
+| GET | `/bookings/me` | 🔐 | — | Reservas do usuário logado, com `space_name` e `equipamentos` |
 | GET | `/bookings/:id/history` | 🔐 dono ou 👑 | — | Histórico de status da reserva |
 | PATCH | `/bookings/:id/cancel` | 🔐 dono ou 👑 | — | Reserva cancelada |
-| GET | `/bookings/pending` | 👑 | — | Fila de aprovação |
-| GET | `/bookings` | 👑 | `?status=PENDING` (opcional) | Todas as reservas |
+| GET | `/bookings/pending` | 👑 | — | Fila de aprovação, com `equipamentos` |
+| GET | `/bookings` | 👑 | `?status=PENDING` (opcional) | Todas as reservas, com `equipamentos` |
 | PATCH | `/bookings/:id/approve` | 👑 | — | Reserva aprovada |
 | PATCH | `/bookings/:id/reject` | 👑 | `{ reason }` (obrigatório) | Reserva recusada |
 
 - `status`: `PENDING`, `APPROVED`, `REJECTED` ou `CANCELLED`.
 - Uma reserva pendente já bloqueia o horário para outras pessoas.
+- `equipment` é opcional. Cada item precisa ser um equipamento do próprio espaço, com quantidade até a cadastrada; senão a API responde 422.
+- Nas respostas, `equipamentos` vem como `[{ name, quantity }]`.
 - Reserva de cliente precisa estar dentro de uma janela liberada para uso externo e começar e terminar no mesmo dia.
 
 ### Usuários — `/users`

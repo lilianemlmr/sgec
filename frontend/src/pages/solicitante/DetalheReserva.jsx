@@ -137,6 +137,15 @@ function DetalheReserva({ reservaId, voltar, mostrarAviso }) {
                 </>
               )}
 
+              {reserva.equipamentos?.length > 0 && (
+                <>
+                  <dt>Equipamentos</dt>
+                  <dd>
+                    {reserva.equipamentos.map((item) => `${item.quantity}× ${item.name}`).join(', ')}
+                  </dd>
+                </>
+              )}
+
               {observacoes.outras && (
                 <>
                   <dt>Observações</dt>

@@ -7,6 +7,8 @@ const FUNCTION_ERRORS = {
   SG006: 403,
   SG007: 409,
   SG008: 400,
+  SG009: 422,
+  SG010: 422,
 };
 
 const CONSTRAINT_ERRORS = {

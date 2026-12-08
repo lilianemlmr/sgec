@@ -20,17 +20,21 @@ async function runBookingFunction(res, sql, params) {
 }
 
 router.post("/", authorize("CLIENT", "ADMIN"), async (req, res) => {
-  const { space_id, start_datetime, end_datetime, notes } = req.body;
+  const { space_id, start_datetime, end_datetime, notes, equipment = [] } = req.body;
 
   if (!space_id || !start_datetime || !end_datetime) {
     return res.status(400).json({ error: "Espaço, início e fim são obrigatórios" });
   }
 
+  if (!Array.isArray(equipment)) {
+    return res.status(400).json({ error: "Equipamentos devem ser uma lista" });
+  }
+
   try {
     const booking = await withTransaction(async (client) => {
       const result = await client.query(
-        "SELECT * FROM criar_reserva($1, $2, $3, $4, $5)",
-        [req.user.id, space_id, start_datetime, end_datetime, notes ?? null]
+        "SELECT * FROM criar_reserva($1, $2, $3, $4, $5, $6)",
+        [req.user.id, space_id, start_datetime, end_datetime, notes ?? null, JSON.stringify(equipment)]
       );
       return result.rows[0];
     });
@@ -43,7 +47,8 @@ router.post("/", authorize("CLIENT", "ADMIN"), async (req, res) => {
 router.get("/me", async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT b.*, s.name AS space_name, s.type AS space_type
+      `SELECT b.*, s.name AS space_name, s.type AS space_type,
+              fn_equipamentos_reserva(b.id) AS equipamentos
        FROM bookings b
        JOIN spaces s ON s.id = b.space_id
        WHERE b.user_id = $1
@@ -68,7 +73,8 @@ router.get("/pending", authorize("ADMIN"), async (req, res) => {
 router.get("/", authorize("ADMIN"), async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT b.*, s.name AS space_name, u.name AS user_name
+      `SELECT b.*, s.name AS space_name, u.name AS user_name,
+              fn_equipamentos_reserva(b.id) AS equipamentos
        FROM bookings b
        JOIN spaces s ON s.id = b.space_id
        JOIN users u ON u.id = b.user_id
