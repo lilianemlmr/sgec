@@ -90,22 +90,37 @@ CREATE OR REPLACE TRIGGER trg_history_imutavel
 CREATE OR REPLACE FUNCTION fn_bookings_notificar() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
-  v_ator     integer := COALESCE(nullif(current_setting('app.current_user_id', true), '')::integer, NEW.user_id);
-  v_tipo     text;
-  v_espaco   text;
-  v_nome     text;
-  v_quando   text;
-  v_notif    notificacoes%ROWTYPE;
+  v_ator       integer := COALESCE(nullif(current_setting('app.current_user_id', true), '')::integer, NEW.user_id);
+  v_ator_admin boolean;
+  v_tipo       text;
+  v_para       integer;
+  v_espaco     text;
+  v_nome       text;
+  v_quando     text;
+  v_mensagem   text;
+  v_notif      notificacoes%ROWTYPE;
 BEGIN
+  v_ator_admin := EXISTS (SELECT 1 FROM users WHERE id = v_ator AND role = 'ADMIN');
+
   IF TG_OP = 'INSERT' THEN
     v_tipo := 'reserva_criada';
-  ELSIF NEW.status = 'CANCELLED' AND OLD.status <> 'CANCELLED' THEN
+  ELSIF NEW.status = OLD.status THEN
+    RETURN NULL;
+  ELSIF NEW.status = 'CANCELLED' THEN
     v_tipo := 'reserva_cancelada';
+  ELSIF NEW.status = 'APPROVED' THEN
+    v_tipo := 'reserva_aprovada';
+  ELSIF NEW.status = 'REJECTED' THEN
+    v_tipo := 'reserva_recusada';
   ELSE
     RETURN NULL;
   END IF;
 
-  IF EXISTS (SELECT 1 FROM users WHERE id = v_ator AND role = 'ADMIN') THEN
+  -- Quem recebe: ação do solicitante avisa a equipe (usuario_id NULL);
+  -- ação da equipe sobre a reserva avisa o dono da reserva.
+  IF v_tipo IN ('reserva_aprovada', 'reserva_recusada') OR (v_tipo = 'reserva_cancelada' AND v_ator_admin) THEN
+    v_para := NEW.user_id;
+  ELSIF v_ator_admin THEN
     RETURN NULL;
   END IF;
 
@@ -113,18 +128,25 @@ BEGIN
   SELECT name INTO v_nome   FROM users  WHERE id = NEW.user_id;
   v_quando := to_char(NEW.start_datetime AT TIME ZONE 'America/Sao_Paulo', 'DD/MM "às" HH24:MI');
 
-  INSERT INTO notificacoes (tipo, reserva_id, mensagem)
-  VALUES (v_tipo, NEW.id,
-          CASE v_tipo
-            WHEN 'reserva_criada' THEN format('%s solicitou %s para %s', v_nome, v_espaco, v_quando)
-            ELSE format('%s cancelou a reserva de %s em %s', v_nome, v_espaco, v_quando)
-          END)
+  v_mensagem := CASE v_tipo
+    WHEN 'reserva_criada'   THEN format('%s solicitou %s para %s', v_nome, v_espaco, v_quando)
+    WHEN 'reserva_aprovada' THEN format('Sua reserva de %s para %s foi aprovada', v_espaco, v_quando)
+    WHEN 'reserva_recusada' THEN format('Sua reserva de %s para %s foi recusada: %s', v_espaco, v_quando, NEW.rejection_reason)
+    ELSE CASE WHEN v_para IS NULL
+           THEN format('%s cancelou a reserva de %s em %s', v_nome, v_espaco, v_quando)
+           ELSE format('Sua reserva de %s para %s foi cancelada pela equipe', v_espaco, v_quando)
+         END
+  END;
+
+  INSERT INTO notificacoes (tipo, reserva_id, usuario_id, mensagem)
+  VALUES (v_tipo, NEW.id, v_para, v_mensagem)
   RETURNING * INTO v_notif;
 
   PERFORM pg_notify('reservas', json_build_object(
     'id',          v_notif.id,
     'tipo',        v_notif.tipo,
     'reserva_id',  v_notif.reserva_id,
+    'usuario_id',  v_notif.usuario_id,
     'espaco',      v_espaco,
     'solicitante', v_nome,
     'inicio',      NEW.start_datetime,

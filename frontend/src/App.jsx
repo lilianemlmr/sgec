@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Layout from './components/Layout';
+import { useNotificacoes } from './hooks/useNotificacoes';
 import Login from './pages/solicitante/Login';
 import Cadastro from './pages/solicitante/Cadastro';
 import Inicio from './pages/solicitante/Inicio';
@@ -36,6 +37,13 @@ function App() {
       setAvisos((lista) => lista.filter((aviso) => aviso.id !== id));
     }, 4500);
   }, []);
+
+  const [versaoDados, setVersaoDados] = useState(0);
+
+  const notificacoes = useNotificacoes(usuario?.id, (notificacao) => {
+    mostrarAviso(notificacao.mensagem, notificacao.tipo === 'reserva_aprovada' ? 'success' : 'error');
+    setVersaoDados((versao) => versao + 1);
+  });
 
   function navegar(novaPagina) {
     setPagina(novaPagina);
@@ -121,9 +129,11 @@ function App() {
       navegar={navegar}
       sair={sair}
       avisos={avisos}
+      notificacoes={notificacoes}
+      abrirReserva={abrirDetalhe}
     >
       {pagina === 'inicio' && (
-        <Inicio usuario={usuario} navegar={navegar} abrirDetalhe={abrirDetalhe} />
+        <Inicio key={versaoDados} usuario={usuario} navegar={navegar} abrirDetalhe={abrirDetalhe} />
       )}
 
       {pagina === 'espacos' && <Catalogo aoEscolher={abrirAgenda} />}
@@ -151,10 +161,11 @@ function App() {
         />
       )}
 
-      {pagina === 'agendamentos' && <MeusAgendamentos abrirDetalhe={abrirDetalhe} />}
+      {pagina === 'agendamentos' && <MeusAgendamentos key={versaoDados} abrirDetalhe={abrirDetalhe} />}
 
       {pagina === 'detalhe' && reservaId && (
         <DetalheReserva
+          key={`${reservaId}-${versaoDados}`}
           reservaId={reservaId}
           voltar={() => navegar('agendamentos')}
           mostrarAviso={mostrarAviso}

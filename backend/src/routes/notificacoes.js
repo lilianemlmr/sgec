@@ -30,7 +30,8 @@ router.get("/", async (req, res) => {
        JOIN bookings b ON b.id = n.reserva_id
        JOIN spaces s ON s.id = b.space_id
        JOIN users u ON u.id = b.user_id
-       WHERE ($1::boolean IS NULL OR n.lida = $1)
+       WHERE n.usuario_id IS NULL
+         AND ($1::boolean IS NULL OR n.lida = $1)
        ORDER BY n.criada_em DESC
        LIMIT 50`,
       [lidas]
@@ -44,7 +45,7 @@ router.get("/", async (req, res) => {
 router.patch("/:id/lida", async (req, res) => {
   try {
     const result = await pool.query(
-      "UPDATE notificacoes SET lida = true WHERE id = $1 RETURNING *",
+      "UPDATE notificacoes SET lida = true WHERE id = $1 AND usuario_id IS NULL RETURNING *",
       [req.params.id]
     );
 

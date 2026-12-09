@@ -4,6 +4,7 @@
 -- Para quem criou o banco antes destas mudanças:
 --   #14 pedido de equipamentos na reserva (tabela booking_equipment)
 --   #15 notificações em tempo real para o admin (tabela notificacoes + trigger)
+--   notificações para o solicitante (coluna notificacoes.usuario_id e novos tipos)
 --
 -- Uso (de dentro da pasta database/):
 --   psql -d sgec -v ON_ERROR_STOP=1 -f 09_atualizar_banco.sql
@@ -34,6 +35,13 @@ CREATE TABLE IF NOT EXISTS notificacoes (
   CONSTRAINT ck_notificacoes_tipo CHECK (tipo IN ('reserva_criada', 'reserva_cancelada'))
 );
 CREATE INDEX IF NOT EXISTS ix_notificacoes_nao_lidas ON notificacoes (criada_em DESC) WHERE NOT lida;
+
+ALTER TABLE notificacoes ADD COLUMN IF NOT EXISTS usuario_id integer REFERENCES users(id);
+ALTER TABLE notificacoes DROP CONSTRAINT IF EXISTS ck_notificacoes_tipo;
+ALTER TABLE notificacoes ADD CONSTRAINT ck_notificacoes_tipo CHECK (
+  tipo IN ('reserva_criada', 'reserva_cancelada', 'reserva_aprovada', 'reserva_recusada')
+);
+CREATE INDEX IF NOT EXISTS ix_notificacoes_usuario ON notificacoes (usuario_id, criada_em DESC);
 
 -- 2) Views ---------------------------------------------------------------------
 -- vw_fila_aprovacao ganhou a coluna "equipamentos" no meio; o CREATE OR REPLACE

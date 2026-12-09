@@ -8,11 +8,11 @@ Scripts do banco do Sistema de Gestão de Espaços Compartilhados. Testado no Po
 cd database
 createdb sgec
 psql -d sgec -v ON_ERROR_STOP=1 -f 00_run_all.sql     # cria tudo + dados de teste
-psql -d sgec -v ON_ERROR_STOP=1 -f 07_testes.sql      # 58 testes de regras (termina em ROLLBACK)
+psql -d sgec -v ON_ERROR_STOP=1 -f 07_testes.sql      # 60 testes de regras (termina em ROLLBACK)
 ./08_teste_concorrencia.sh                            # duas sessões disputando o mesmo horário (bash)
 ```
 
-**Já tem o banco criado de antes?** Não precisa apagar: rode só a atualização, que mantém os dados e cria o que falta (equipamentos na reserva e notificações do admin):
+**Já tem o banco criado de antes?** Não precisa apagar: rode só a atualização, que mantém os dados e cria o que falta (equipamentos na reserva e notificações do admin e do solicitante):
 
 ```bash
 psql -d sgec -v ON_ERROR_STOP=1 -f 09_atualizar_banco.sql
@@ -23,7 +23,7 @@ psql -d sgec -v ON_ERROR_STOP=1 -f 09_atualizar_banco.sql
 | Arquivo | O que tem |
 |---|---|
 | `01_schema.sql` | 9 tabelas, constraints, índices, validação de CPF/CNPJ, exclusion constraints |
-| `02_triggers.sql` | `updated_at`, regra de transição de status, histórico de status, histórico imutável, notificações ao admin |
+| `02_triggers.sql` | `updated_at`, regra de transição de status, histórico de status, histórico imutável, notificações ao admin e ao solicitante |
 | `03_views.sql` | Fila de aprovação, agenda ocupada, horas de uso, horários de pico, perfil dos solicitantes, catálogo de espaços |
 | `04_funcoes_reserva.sql` | `criar_reserva` (com equipamentos pedidos), `aprovar_reserva`, `recusar_reserva`, `cancelar_reserva` |
 | `05_relatorios.sql` | `fn_taxa_ocupacao(inicio, fim)` + como manter relatórios consistentes |
@@ -53,7 +53,7 @@ erDiagram
   booking_equipment { int booking_id PK, FK; int equipment_id PK, FK; int quantity }
   space_availability { int id PK; int space_id FK; smallint day_of_week; time start_time; time end_time; bool is_external_allowed }
   bookings { int id PK; int space_id FK; int user_id FK; timestamptz start_datetime; timestamptz end_datetime; text status; text rejection_reason; text notes }
-  notificacoes { int id PK; text tipo; int reserva_id FK; text mensagem; timestamptz criada_em; bool lida }
+  notificacoes { int id PK; text tipo; int reserva_id FK; int usuario_id FK; text mensagem; timestamptz criada_em; bool lida }
   booking_status_history { int id PK; int booking_id FK; text old_status; text new_status; int changed_by FK; text reason; timestamptz changed_at }
 ```
 
@@ -67,6 +67,7 @@ erDiagram
 - **Equipamentos por espaço** sem duplicar nome e com quantidade maior que zero (`space_equipment`). A tela de catálogo lê tudo pronto em `vw_catalogo_espacos` (equipamentos em JSON).
 - **Equipamentos pedidos na reserva** — `criar_reserva` só aceita equipamentos do próprio espaço e em quantidade até a cadastrada (`booking_equipment`). `fn_equipamentos_reserva(booking_id)` devolve a lista em JSON.
 - **Notificações ao admin** — quando um solicitante cria ou cancela uma reserva, o trigger `trg_bookings_notificar` grava em `notificacoes` e avisa no canal `reservas` (`pg_notify`), que a API escuta com `LISTEN`. O aviso só sai depois do COMMIT; ações do próprio ADMIN não geram notificação.
+- **Notificações ao solicitante** — quando a equipe aprova, recusa ou cancela uma reserva, o mesmo trigger grava um aviso com `usuario_id` = dono da reserva. A API manda cada aviso só para quem deve receber: `usuario_id` vazio vai para os painéis do admin; preenchido, só para aquele solicitante.
 
 ## Contrato para o back-end
 
