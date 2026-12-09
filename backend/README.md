@@ -1,4 +1,4 @@
--# SGEC — API (back-end)
+# SGEC — API (back-end)
 
 API REST do Sistema de Gestão de Espaços Compartilhados (SGEC), feita em Node.js com Express e PostgreSQL.
 
