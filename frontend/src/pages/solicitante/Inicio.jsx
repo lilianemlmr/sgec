@@ -20,7 +20,6 @@ function Inicio({ navegar, abrirDetalhe }) {
 
   const pendentes = proximas.filter((reserva) => reserva.status === 'PENDING');
   const aprovadas = proximas.filter((reserva) => reserva.status === 'APPROVED');
-  const proximaAprovada = aprovadas[0];
   const proxima = proximas[0];
 
   return (
@@ -78,8 +77,7 @@ function Inicio({ navegar, abrirDetalhe }) {
         <article className="panel">
           <header className="panel-header">
             <div>
-              <p className="panel-kicker">Agenda</p>
-              <h3>Suas próximas reservas</h3>
+              <h3>Agenda</h3>
             </div>
             <button className="text-button" type="button" onClick={() => navegar('agendamentos')}>
               Ver todas
