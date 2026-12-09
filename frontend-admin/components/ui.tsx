@@ -181,6 +181,7 @@ export function ChipGroup<T extends string>({
           type="button"
           role="tab"
           aria-selected={value === option.value}
+          data-value={option.value}
           className={`chip ${value === option.value ? "chip-active" : ""}`}
           onClick={() => onChange(option.value)}
         >

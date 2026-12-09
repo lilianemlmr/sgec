@@ -26,13 +26,6 @@ function MeusAgendamentos({ abrirDetalhe }) {
 
   return (
     <>
-      <div className="page-intro">
-        <div>
-          <h2>Suas reservas</h2>
-          <p>Acompanhe o status de cada pedido e veja o histórico de aprovação.</p>
-        </div>
-      </div>
-
       <div className="toolbar">
         <div className="chip-group" role="tablist" aria-label="Filtrar reservas">
           {FILTROS.map((opcao) => (

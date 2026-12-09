@@ -251,9 +251,8 @@ function Panel({ session, children }: { session: Session; children: ReactNode })
               <Icon name="menu" />
             </button>
             <div>
-              <p className="eyebrow">Painel administrativo</p>
               <h1>{pathname === "/" ? `Olá, ${session.user.name.trim().split(/\s+/)[0]}!` : (current?.title ?? "ABADEUS")}</h1>
-              {current && <p className="topbar-subtitle">{current.subtitle}</p>}
+              {pathname === "/" && <p className="topbar-subtitle">Bem-vindo(a) ao painel de gestão da ABADEUS</p>}
             </div>
             <div className="topbar-actions">
               <NotificationBell {...notificacoes} />

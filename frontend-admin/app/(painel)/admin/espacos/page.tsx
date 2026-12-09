@@ -13,6 +13,8 @@ import { SpaceFormModal } from "./SpaceFormModal";
 import styles from "./page.module.css";
 
 type StatusFilter = "active" | "inactive" | "all";
+
+const TIPO_ICONE = { COWORKING: "users", LAB: "tool", MEETING_ROOM: "building" } as const;
 type TypeFilter = SpaceType | "ALL";
 
 /** Qual janela modal está aberta no momento. */
@@ -110,20 +112,15 @@ export default function EspacosPage() {
             { value: "all", label: "Todos", count: data ? spaces.length : undefined },
           ]}
         />
-        <select
-          className="select"
-          aria-label="Tipo de espaço"
+        <ChipGroup<TypeFilter>
+          label="Tipo de espaço"
           value={type}
-          style={{ width: "auto" }}
-          onChange={(e) => setType(e.target.value as TypeFilter)}
-        >
-          <option value="ALL">Todos os tipos</option>
-          {SPACE_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {SPACE_TYPE_LABEL[t]}
-            </option>
-          ))}
-        </select>
+          onChange={setType}
+          options={[
+            { value: "ALL", label: "Todos os tipos" },
+            ...SPACE_TYPES.map((t) => ({ value: t, label: SPACE_TYPE_LABEL[t] })),
+          ]}
+        />
         <div className="toolbar-spacer" />
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome ou descrição" />
         <button className="btn btn-secondary" type="button" onClick={() => setDialog({ kind: "create" })}>
@@ -150,22 +147,28 @@ export default function EspacosPage() {
       {data && filtered.length > 0 && (
         <div className="card-grid">
           {filtered.map((space) => (
-            <article key={space.id} className={`card ${space.is_active ? "" : styles.inactiveCard}`}>
+            <article
+              key={space.id}
+              className={`card card-tipo ${space.is_active ? "" : styles.inactiveCard}`}
+              data-tipo={space.type}
+            >
               <div className="card-header">
+                <span className="tipo-icone" data-tipo={space.type}>
+                  <Icon name={TIPO_ICONE[space.type]} />
+                </span>
                 <div className={styles.cardTitle}>
                   <h3>{space.name}</h3>
                   <div className="meta-list">
-                    <span>
-                      <Icon name="building" />
-                      {SPACE_TYPE_LABEL[space.type]}
-                    </span>
+                    <span>{SPACE_TYPE_LABEL[space.type]}</span>
                     <span>
                       <Icon name="users" />
                       {space.capacity} pessoa{space.capacity === 1 ? "" : "s"}
                     </span>
                   </div>
                 </div>
-                {space.is_active ? <Tag tone="green">Ativo</Tag> : <Tag tone="gray">Inativo</Tag>}
+                <span className={styles.tagStatus}>
+                  {space.is_active ? <Tag tone="green">Ativo</Tag> : <Tag tone="gray">Inativo</Tag>}
+                </span>
               </div>
 
               <p className={styles.description}>{space.description || "Sem descrição."}</p>

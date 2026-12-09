@@ -129,4 +129,51 @@ router.get("/me", authenticate, async (req, res) => {
   }
 });
 
+router.put("/me", authenticate, async (req, res) => {
+  const { name, email, current_password, new_password } = req.body;
+
+  if (!name?.trim() || !email?.trim()) {
+    return res.status(400).json({ error: "Nome e e-mail são obrigatórios" });
+  }
+
+  if (new_password && new_password.length < 6) {
+    return res.status(400).json({ error: "A nova senha precisa ter pelo menos 6 caracteres" });
+  }
+
+  try {
+    const atual = await pool.query("SELECT password_hash FROM users WHERE id = $1", [req.user.id]);
+
+    if (!atual.rows[0]) {
+      return res.status(404).json({ error: "Usuário não encontrado" });
+    }
+
+    let passwordHash = atual.rows[0].password_hash;
+
+    if (new_password) {
+      const senhaConfere = await bcrypt.compare(current_password || "", passwordHash);
+
+      if (!senhaConfere) {
+        return res.status(400).json({ error: "Senha atual incorreta" });
+      }
+
+      passwordHash = await bcrypt.hash(new_password, 10);
+    }
+
+    const result = await pool.query(
+      `UPDATE users
+       SET name = $1, email = $2, password_hash = $3
+       WHERE id = $4
+       RETURNING id, name, email, role, cpf_cnpj, company_id`,
+      [name.trim(), email.trim(), passwordHash, req.user.id]
+    );
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({ error: "Este e-mail já está em uso" });
+    }
+    handleDbError(res, error);
+  }
+});
+
 export default router;

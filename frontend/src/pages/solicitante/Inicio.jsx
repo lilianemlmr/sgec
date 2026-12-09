@@ -9,7 +9,6 @@ import {
 
 function Inicio({ navegar, abrirDetalhe }) {
   const reservas = useApi('/bookings/me');
-  const espacos = useApi('/spaces');
 
   const agora = new Date();
   const lista = reservas.dados || [];
@@ -22,6 +21,7 @@ function Inicio({ navegar, abrirDetalhe }) {
   const pendentes = proximas.filter((reserva) => reserva.status === 'PENDING');
   const aprovadas = proximas.filter((reserva) => reserva.status === 'APPROVED');
   const proximaAprovada = aprovadas[0];
+  const proxima = proximas[0];
 
   return (
     <>
@@ -56,13 +56,23 @@ function Inicio({ navegar, abrirDetalhe }) {
 
         <article className="metric-card">
           <div className="metric-icon blue">
-            <Icone nome="building" />
+            <Icone nome="calendar" />
           </div>
           <div className="metric-copy">
-            <span>Espaços disponíveis</span>
-            <strong>{espacos.carregando ? '–' : (espacos.dados || []).length}</strong>
+            <span>Próxima reserva</span>
+            <strong className="metric-data">
+              {reservas.carregando
+                ? '–'
+                : proxima
+                  ? `${formatarDataCurta(proxima.start_datetime)}, ${formatarHora(proxima.start_datetime)}`
+                  : 'Nenhuma marcada'}
+            </strong>
           </div>
-          <p className="metric-detail">Coworking, laboratórios e salas de reunião</p>
+          <p className="metric-detail">
+            {proxima
+              ? `${proxima.space_name} · ${proxima.status === 'PENDING' ? 'aguardando aprovação' : 'confirmada'}`
+              : 'Escolha um espaço para reservar'}
+          </p>
         </article>
       </section>
 

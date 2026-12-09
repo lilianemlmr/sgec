@@ -92,7 +92,6 @@ function Agenda({ now, spaces }: { now: number; spaces: CatalogSpace[] }) {
   const nowMinutes = Math.floor((now - Date.parse(`${todayKey}T00:00:00${SP_OFFSET}`)) / 60_000);
 
   const selected = items.find((i) => i.id === selectedId) ?? null;
-  const pendingCount = items.filter((i) => i.status === "PENDING").length;
 
   const reloadSchedule = schedule.reload;
   const reloadBookings = bookings.reload;
@@ -121,22 +120,27 @@ function Agenda({ now, spaces }: { now: number; spaces: CatalogSpace[] }) {
   return (
     <>
       <div className="toolbar">
-        <select
-          className={`select ${styles.spaceSelect}`}
-          aria-label="Espaço"
-          value={space.id}
-          onChange={(e) => {
-            setChosenSpaceId(Number(e.target.value));
-            setSelectedId(null);
-          }}
-        >
+        <div className={styles.spaceChips} role="tablist" aria-label="Espaço">
           {spaces.map((s) => (
-            <option key={s.id} value={s.id}>
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={s.id === space.id}
+              className={`chip-espaco ${s.id === space.id ? "chip-espaco-ativo" : ""}`}
+              data-tipo={s.type}
+              onClick={() => {
+                setChosenSpaceId(s.id);
+                setSelectedId(null);
+              }}
+            >
               {s.name}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
+      </div>
 
+      <div className="toolbar">
         <div className={styles.weekNav}>
           <button className="btn btn-secondary btn-sm" type="button" aria-label="Semana anterior" onClick={() => setWeekOffset((w) => w - 1)}>
             <Icon name="chevronLeft" />
@@ -154,19 +158,19 @@ function Agenda({ now, spaces }: { now: number; spaces: CatalogSpace[] }) {
 
         <div className="toolbar-spacer" />
 
+        <div className={styles.legend}>
+          <span><i className={styles.swatchApproved} /> Aprovada</span>
+          <span><i className={styles.swatchPending} /> Pendente</span>
+          <span><i className={styles.swatchInternal} /> Só uso interno</span>
+          <span><i className={styles.swatchClosed} /> Fechado</span>
+        </div>
+
         <button className="btn btn-primary" type="button" onClick={() => setCreating(true)}>
           <Icon name="plus" />
           Nova reserva
         </button>
       </div>
 
-      <div className={styles.legend}>
-        <span><i className={styles.swatchExternal} /> Aberto a clientes</span>
-        <span><i className={styles.swatchInternal} /> Só uso interno</span>
-        <span><i className={styles.swatchApproved} /> Reserva aprovada</span>
-        <span><i className={styles.swatchPending} /> Aguardando aprovação</span>
-        <span className="muted">Horários sem cor: espaço fechado.</span>
-      </div>
 
       {bookings.error && (
         <Alert tone="warn">
@@ -178,25 +182,6 @@ function Agenda({ now, spaces }: { now: number; spaces: CatalogSpace[] }) {
       )}
 
       <section className="panel">
-        <div className="panel-header">
-          <div>
-            <p className="panel-kicker">{space.name}</p>
-            <h3>
-              {loading
-                ? "Carregando semana..."
-                : items.length === 0
-                  ? "Nenhuma reserva nesta semana"
-                  : `${items.length} ${items.length === 1 ? "reserva" : "reservas"} na semana`}
-            </h3>
-          </div>
-          {!loading && pendingCount > 0 && (
-            <Link className="btn btn-ghost btn-sm" href="/admin/aprovacoes">
-              {pendingCount} {pendingCount === 1 ? "pendente" : "pendentes"}
-              <Icon name="arrowRight" />
-            </Link>
-          )}
-        </div>
-
         {loading ? (
           <LoadingBlock label="Carregando semana..." />
         ) : error ? (

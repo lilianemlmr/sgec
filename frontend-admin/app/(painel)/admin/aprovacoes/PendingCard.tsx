@@ -53,7 +53,7 @@ export function PendingCard({
   const hours = durationHours(booking.start_datetime, booking.end_datetime);
 
   return (
-    <article className={`card ${selected ? styles.selected : ""}`}>
+    <article className={`card card-tipo ${selected ? styles.selected : ""}`} data-tipo={booking.space_type}>
       <header className="card-header">
         <div className={styles.headerMain}>
           <input

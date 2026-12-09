@@ -3,6 +3,29 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.metrics :global(.metric-card) {
+  min-height: 0;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.metrics :global(.metric-icon) {
+  width: 44px;
+  height: 44px;
+}
+
+.metrics :global(.metric-copy strong) {
+  font-size: 24px;
+}
+
+/* Tabela sem quebra de linha no tipo e no CPF/CNPJ */
+.peopleTable :global(.status),
+.peopleTable strong,
+.peopleTable :global(.cell-sub) {
+  white-space: nowrap;
+}
+
 /* Cabeçalho de coluna clicável para ordenar. */
 .sortButton {
   display: inline-flex;

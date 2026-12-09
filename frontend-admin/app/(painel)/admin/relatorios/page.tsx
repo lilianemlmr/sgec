@@ -356,7 +356,6 @@ export default function RelatoriosPage() {
         <Section
           kicker="Período selecionado"
           title="Ocupação por espaço"
-          note="Horas aprovadas ÷ horas das janelas abertas a clientes. Reservas internas fora da janela podem deixar a taxa acima de 100%."
           onExport={() => exportOccupancy(report.occupancy)}
           exportDisabled={report.occupancy.length === 0}
         >
