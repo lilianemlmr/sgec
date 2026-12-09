@@ -10,6 +10,7 @@
 
 body {
   font-family: "Nunito", Arial, Helvetica, sans-serif;
+  background: #eef1f5;
 }
 
 /* ---------- Marca ---------- */
@@ -202,4 +203,41 @@ body .terms summary {
 .chip-active .chip-count {
   background: #cfe3ec;
   color: var(--abadeus-azul);
+}
+
+/* ---------- Início e Minha conta ---------- */
+
+.metric-card {
+  min-height: 0;
+  padding: 16px 18px;
+}
+
+.dashboard-grid {
+  align-items: start;
+}
+
+.metric-copy strong.metric-data {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.account-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.account-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
 }

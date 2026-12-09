@@ -1,5 +1,9 @@
 /* Estilos específicos da tela de Espaços */
 
+.tagStatus {
+  margin-left: auto;
+}
+
 .cardTitle {
   display: flex;
   flex-direction: column;

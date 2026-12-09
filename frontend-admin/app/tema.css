@@ -10,6 +10,7 @@
 
 body {
   font-family: "Nunito", Arial, Helvetica, sans-serif;
+  background: #eef1f5;
 }
 
 /* ---------- Marca ---------- */
@@ -51,8 +52,8 @@ body {
 }
 
 .topbar {
-  height: 112px;
-  padding-top: 12px;
+  height: 88px;
+  padding-top: 0;
   border-bottom: 0;
 }
 
@@ -96,6 +97,143 @@ body {
 
 .metric-card:nth-child(4) {
   border-top-color: var(--abadeus-vermelho);
+}
+
+/* ---------- Cores por tipo de espaço ---------- */
+
+[data-tipo="COWORKING"],
+.chip[data-value="COWORKING"] {
+  --tipo: #e08a1e;
+  --tipo-suave: #fdebd3;
+  --tipo-texto: #9a5a12;
+}
+
+[data-tipo="LAB"],
+.chip[data-value="LAB"] {
+  --tipo: #2d6a8f;
+  --tipo-suave: #dcebf3;
+  --tipo-texto: #1f5675;
+}
+
+[data-tipo="MEETING_ROOM"],
+.chip[data-value="MEETING_ROOM"] {
+  --tipo: #c23a4d;
+  --tipo-suave: #f8dde1;
+  --tipo-texto: #9b2c3c;
+}
+
+.card-grid {
+  gap: 20px;
+}
+
+.card-tipo {
+  border-top: 4px solid var(--tipo);
+}
+
+.tipo-icone {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--tipo-suave);
+  color: var(--tipo);
+}
+
+.tipo-icone svg {
+  width: 20px;
+  height: 20px;
+}
+
+.card-tipo .card-header {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+/* ---------- Cores por status da reserva ---------- */
+
+.chip[data-value="PENDING"] {
+  --tipo: #e08a1e;
+  --tipo-suave: #fdebd3;
+  --tipo-texto: #9a5a12;
+}
+
+.chip[data-value="APPROVED"] {
+  --tipo: #398454;
+  --tipo-suave: #e1f1e6;
+  --tipo-texto: #22743d;
+}
+
+.chip[data-value="REJECTED"],
+.chip[data-value="CANCELLED"] {
+  --tipo: #c2473f;
+  --tipo-suave: #fdeceb;
+  --tipo-texto: #a1352e;
+}
+
+.data-table tr[data-status] td:first-child {
+  box-shadow: inset 4px 0 0 var(--status);
+}
+
+tr[data-status="PENDING"] { --status: #e08a1e; }
+tr[data-status="APPROVED"] { --status: #398454; }
+tr[data-status="REJECTED"],
+tr[data-status="CANCELLED"] { --status: #c2473f; }
+
+/* ---------- Filtros coloridos ---------- */
+
+.chip[data-value]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tipo, transparent);
+}
+
+.chip[data-value="ALL"]::before,
+.chip[data-value="active"]::before,
+.chip[data-value="inactive"]::before,
+.chip[data-value="all"]::before {
+  display: none;
+}
+
+.chip-active[data-value="COWORKING"],
+.chip-active[data-value="LAB"],
+.chip-active[data-value="MEETING_ROOM"],
+.chip-active[data-value="PENDING"],
+.chip-active[data-value="APPROVED"],
+.chip-active[data-value="REJECTED"],
+.chip-active[data-value="CANCELLED"] {
+  background: var(--tipo-suave);
+  color: var(--tipo-texto);
+}
+
+.chip-espaco {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 0 13px;
+  background: var(--tipo-suave);
+  color: var(--tipo-texto);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chip-espaco::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tipo);
+}
+
+.chip-espaco-ativo {
+  border-color: var(--tipo-texto);
 }
 
 /* ---------- Topo das páginas ---------- */

@@ -24,7 +24,6 @@ import styles from "./page.module.css";
 const REPORT_PATH = "/reports?start=2000-01-01&end=2100-01-01";
 
 type View = "pessoas" | "empresas" | "equipe";
-type TypeFilter = "todos" | "EMPRESA" | "PESSOA_FISICA";
 type SortKey = "total" | "aprovadas" | "recusadas" | "canceladas" | "pendentes" | "horas" | "taxa";
 type Sort = { key: SortKey; dir: "asc" | "desc" };
 
@@ -102,11 +101,10 @@ function groupByCompany(people: Person[]): CompanyGroup[] {
 const SORT_COLUMNS: { key: SortKey; label: string }[] = [
   { key: "total", label: "Total" },
   { key: "aprovadas", label: "Aprovadas" },
-  { key: "recusadas", label: "Recusadas" },
-  { key: "canceladas", label: "Canceladas" },
   { key: "pendentes", label: "Pendentes" },
-  { key: "horas", label: "Horas aprovadas" },
-  { key: "taxa", label: "Taxa de aprovação" },
+  { key: "canceladas", label: "Canceladas" },
+  { key: "horas", label: "Horas" },
+  { key: "taxa", label: "Taxa" },
 ];
 
 function Metric({ icon, tone, label, value }: { icon: IconName; tone: string; label: string; value: string | number }) {
@@ -137,7 +135,6 @@ export default function SolicitantesPage() {
   }, [reloadReport, reloadUsers, reloadCompanies]);
 
   const [view, setView] = useState<View>("pessoas");
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("todos");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<Sort>({ key: "total", dir: "desc" });
   const [selected, setSelected] = useState<RequesterRow | null>(null);
@@ -180,12 +177,10 @@ export default function SolicitantesPage() {
     [people, companies],
   );
 
-  // Lista filtrada (tipo + busca) e ordenada.
+  // Lista filtrada pela busca e ordenada.
   const visiblePeople = useMemo(() => {
     const term = normalize(search.trim());
     const filtered = people.filter((p) => {
-      if (typeFilter === "EMPRESA" && !p.isCompany) return false;
-      if (typeFilter === "PESSOA_FISICA" && p.isCompany) return false;
       if (!term) return true;
       return normalize(`${p.name} ${p.company ?? ""}`).includes(term);
     });
@@ -195,7 +190,7 @@ export default function SolicitantesPage() {
     return [...filtered].sort(
       (a, b) => (value(a) - value(b)) * factor || a.name.localeCompare(b.name, "pt-BR"),
     );
-  }, [people, typeFilter, search, sort]);
+  }, [people, search, sort]);
 
   function toggleSort(key: SortKey) {
     setSort((prev) =>
@@ -208,7 +203,6 @@ export default function SolicitantesPage() {
 
   const extraError = (!usersApi.data && usersApi.error) || (!companiesApi.data && companiesApi.error);
 
-  const companyCount = people.filter((p) => p.isCompany).length;
 
   return (
     <>
@@ -244,6 +238,9 @@ export default function SolicitantesPage() {
           ]}
         />
         <div className="toolbar-spacer" />
+        {view === "pessoas" && (
+          <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome ou empresa" />
+        )}
         <button className="btn btn-secondary btn-sm" type="button" onClick={reload} disabled={loading}>
           <Icon name="refresh" />
           {loading ? "Atualizando..." : "Atualizar"}
@@ -252,20 +249,6 @@ export default function SolicitantesPage() {
 
       {view === "pessoas" ? (
         <>
-          <div className="toolbar">
-            <ChipGroup<TypeFilter>
-              label="Tipo de solicitante"
-              value={typeFilter}
-              onChange={setTypeFilter}
-              options={[
-                { value: "todos", label: "Todos", count: people.length },
-                { value: "EMPRESA", label: "Empresas", count: companyCount },
-                { value: "PESSOA_FISICA", label: "Pessoa física", count: people.length - companyCount },
-              ]}
-            />
-            <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome ou empresa" />
-          </div>
-
           <section className="panel">
             {visiblePeople.length === 0 ? (
               <EmptyState
@@ -279,7 +262,7 @@ export default function SolicitantesPage() {
               />
             ) : (
               <div className="table-wrap">
-                <table className="data-table">
+                <table className={`data-table ${styles.peopleTable}`}>
                   <thead>
                     <tr>
                       <th>Solicitante</th>
@@ -336,13 +319,12 @@ export default function SolicitantesPage() {
                           )}
                         </td>
                         <td>
-                          {p.isCompany ? <Tag tone="blue">Empresa</Tag> : <Tag tone="gray">Pessoa física</Tag>}
+                          {p.isCompany ? <Tag tone="blue">Empresa</Tag> : <Tag tone="orange">Pessoa física</Tag>}
                         </td>
                         <td className="num">{p.total}</td>
                         <td className="num">{p.aprovadas}</td>
-                        <td className="num">{p.recusadas}</td>
-                        <td className="num">{p.canceladas}</td>
                         <td className="num">{p.pendentes}</td>
+                        <td className="num">{p.canceladas}</td>
                         <td className="num">{formatHours(p.horas)}</td>
                         <td className="num">{p.taxa === null ? "—" : formatPercent(p.taxa)}</td>
                       </tr>

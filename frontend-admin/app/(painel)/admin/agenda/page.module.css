@@ -1,9 +1,9 @@
 /* Agenda semanal dos espaços */
 
-.spaceSelect {
-  width: auto;
-  min-width: 220px;
-  max-width: 320px;
+.spaceChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .weekNav {
@@ -41,24 +41,22 @@
   border: 1px solid transparent;
 }
 
-.legend .swatchExternal {
-  background: var(--blue-soft);
-  border-color: #cfdaf5;
-}
-
 .legend .swatchInternal {
   background: repeating-linear-gradient(135deg, #eceef3 0 4px, #f7f8fa 4px 8px);
   border-color: #d5d9e2;
 }
 
+.legend .swatchClosed {
+  background: #eceef2;
+  border-color: #d5d9e2;
+}
+
 .legend .swatchApproved {
-  background: var(--green-soft);
-  border-left: 3px solid var(--green);
+  background: var(--green);
 }
 
 .legend .swatchPending {
-  background: var(--orange-soft);
-  border-left: 3px solid var(--orange);
+  background: #e08a1e;
 }
 
 /* --- Grade ---------------------------------------------------------------- */
@@ -114,12 +112,14 @@
 }
 
 .hoursCol {
+  background: #fafbfc;
   display: flex;
   flex-direction: column;
 }
 
 .hourLabel {
   height: var(--hour-height);
+  border-top: 1px solid #d5dae2;
   padding: 3px 8px 0 0;
   color: var(--muted);
   font-size: 11px;
@@ -129,18 +129,22 @@
 
 .dayCol {
   position: relative;
-  border-left: 1px solid var(--line);
-  /* Linhas de cada hora (sólida) e meia hora (tracejada visualmente mais clara) */
+  border-left: 1px solid #d5dae2;
+  background: #eceef2;
+}
+
+/* Linhas de cada hora e meia hora, por cima das faixas */
+.dayCol::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-image:
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, #f4f6f9 1px, transparent 1px);
+    linear-gradient(to bottom, #d5dae2 1px, transparent 1px),
+    linear-gradient(to bottom, #e9ecf0 1px, transparent 1px);
   background-size:
     100% var(--hour-height),
     100% calc(var(--hour-height) / 2);
-}
-
-.todayCol {
-  background-color: #fbfcff;
 }
 
 /* Faixas de disponibilidade */
@@ -152,11 +156,11 @@
 }
 
 .bandExternal {
-  background: rgb(237 242 255 / 75%);
+  background: #fff;
 }
 
 .bandInternal {
-  background: repeating-linear-gradient(135deg, rgb(226 230 238 / 70%) 0 6px, rgb(244 246 249 / 70%) 6px 12px);
+  background: repeating-linear-gradient(135deg, #e2e6ee 0 6px, #f6f7f9 6px 12px);
 }
 
 /* Blocos de reserva */
@@ -327,11 +331,6 @@
 
   .dayList {
     display: block;
-  }
-
-  .spaceSelect {
-    width: 100%;
-    max-width: none;
   }
 
   .weekNav {

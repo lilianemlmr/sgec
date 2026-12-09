@@ -22,8 +22,7 @@ const MENU = [
 ];
 
 const SUBTITULOS = {
-  inicio: 'Bem-vindo(a) de volta',
-  espacos: 'Escolha um espaço para ver os horários livres'
+  inicio: 'Bem-vindo(a) ao sistema de reservas da ABADEUS'
 };
 
 const TITULOS = {

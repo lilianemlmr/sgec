@@ -237,7 +237,7 @@ export default function ReservasPage() {
                 </thead>
                 <tbody>
                   {pageRows.map((b) => (
-                    <tr key={b.id}>
+                    <tr key={b.id} data-status={b.status}>
                       <td className="muted">#{b.id}</td>
                       <td>
                         <span className="cell-main">{b.user_name}</span>

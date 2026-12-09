@@ -48,6 +48,12 @@ function App() {
     navegar('inicio');
   }
 
+  function atualizarUsuario(dados) {
+    const atualizado = { ...usuario, name: dados.name, email: dados.email };
+    localStorage.setItem('usuario', JSON.stringify(atualizado));
+    setUsuario(atualizado);
+  }
+
   function sair() {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
@@ -155,7 +161,7 @@ function App() {
         />
       )}
 
-      {pagina === 'conta' && <MinhaConta />}
+      {pagina === 'conta' && <MinhaConta atualizarUsuario={atualizarUsuario} mostrarAviso={mostrarAviso} />}
     </Layout>
   );
 }
