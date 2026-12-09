@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icone from './Icone';
+import Sino from './Sino';
 import { iniciais } from '../utils/formatacao';
 
 const MENU = [
@@ -31,7 +32,7 @@ const TITULOS = {
   detalhe: 'Detalhes da reserva'
 };
 
-function Layout({ usuario, paginaAtual, navegar, sair, avisos, children }) {
+function Layout({ usuario, paginaAtual, navegar, sair, avisos, notificacoes, abrirReserva, children }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const [perfilAberto, setPerfilAberto] = useState(false);
 
@@ -130,6 +131,7 @@ function Layout({ usuario, paginaAtual, navegar, sair, avisos, children }) {
             </div>
 
             <div className="topbar-actions">
+              <Sino {...notificacoes} abrirReserva={abrirReserva} />
               <button className="new-button" type="button" onClick={() => irPara('espacos')}>
                 <Icone nome="plus" />
                 Nova reserva

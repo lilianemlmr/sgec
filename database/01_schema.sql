@@ -228,16 +228,22 @@ CREATE TABLE booking_status_history (
 CREATE INDEX ix_history_booking ON booking_status_history (booking_id, changed_at);
 
 -- -----------------------------------------------------------------------------
--- 8. notificacoes — avisos ao admin (reserva criada ou cancelada pelo solicitante)
---    Preenchida por trigger; guarda os avisos para o admin que estava offline.
+-- 8. notificacoes — avisos preenchidos por trigger (guardados para quem estava offline)
+--    usuario_id NULL: aviso para a equipe gestora (reserva criada ou cancelada)
+--    usuario_id preenchido: aviso para o solicitante (aprovada, recusada ou
+--    cancelada pela equipe)
 -- -----------------------------------------------------------------------------
 CREATE TABLE notificacoes (
   id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   tipo        text        NOT NULL,
   reserva_id  integer     NOT NULL REFERENCES bookings(id),
+  usuario_id  integer     REFERENCES users(id),
   mensagem    text        NOT NULL,
   criada_em   timestamptz NOT NULL DEFAULT now(),
   lida        boolean     NOT NULL DEFAULT false,
-  CONSTRAINT ck_notificacoes_tipo CHECK (tipo IN ('reserva_criada', 'reserva_cancelada'))
+  CONSTRAINT ck_notificacoes_tipo CHECK (
+    tipo IN ('reserva_criada', 'reserva_cancelada', 'reserva_aprovada', 'reserva_recusada')
+  )
 );
 CREATE INDEX ix_notificacoes_nao_lidas ON notificacoes (criada_em DESC) WHERE NOT lida;
+CREATE INDEX ix_notificacoes_usuario ON notificacoes (usuario_id, criada_em DESC);

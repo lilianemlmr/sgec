@@ -8,6 +8,7 @@ import reportRoutes from "./routes/reports.js";
 import userRoutes from "./routes/users.js";
 import companyRoutes from "./routes/companies.js";
 import notificacaoRoutes from "./routes/notificacoes.js";
+import minhasNotificacoesRoutes from "./routes/minhasNotificacoes.js";
 import { iniciarOuvinte } from "./services/notificacoes.js";
 
 const app = express();
@@ -22,6 +23,7 @@ app.use("/reports", reportRoutes);
 app.use("/users", userRoutes);
 app.use("/companies", companyRoutes);
 app.use("/admin/notificacoes", notificacaoRoutes);
+app.use("/notificacoes", minhasNotificacoesRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
