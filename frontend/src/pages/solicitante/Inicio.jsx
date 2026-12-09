@@ -48,9 +48,7 @@ function Inicio({ navegar, abrirDetalhe }) {
             <strong>{reservas.carregando ? '–' : aprovadas.length}</strong>
           </div>
           <p className="metric-detail green">
-            {proximaAprovada
-              ? `Próxima: ${formatarDataCurta(proximaAprovada.start_datetime)}, ${formatarHora(proximaAprovada.start_datetime)}`
-              : 'Nenhuma reserva confirmada'}
+            {aprovadas.length > 0 ? 'Já aprovadas pela equipe' : 'Nenhuma reserva confirmada'}
           </p>
         </article>
 

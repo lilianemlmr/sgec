@@ -245,7 +245,7 @@ SELECT pg_temp.afirmar(
   (SELECT count(*) FROM vw_catalogo_espacos WHERE name = 'Laboratório de Prototipagem 3D') = 0,
   'catálogo omite espaço inativo');
 
--- 9. Notificações ao admin ----------------------------------------------------
+-- 9. Notificações ----------------------------------------------------
 SELECT pg_temp.afirmar(
   (SELECT count(*) FROM notificacoes WHERE reserva_id = (SELECT id FROM _r) AND tipo = 'reserva_criada') = 1,
   'reserva do solicitante gera notificação de criação');
@@ -262,6 +262,13 @@ SELECT pg_temp.afirmar(
 SELECT pg_temp.esperar_erro(
   format('INSERT INTO notificacoes (tipo, reserva_id, mensagem) VALUES (%L, %s, %L)', 'outro', (SELECT id FROM _r), 'x'),
   '23514', 'tipo de notificação inválido bloqueado');
+SELECT pg_temp.afirmar(
+  (SELECT count(*) FROM notificacoes n JOIN bookings b ON b.id = n.reserva_id
+    WHERE n.reserva_id = (SELECT id FROM _r2) AND n.tipo = 'reserva_recusada' AND n.usuario_id = b.user_id) = 1,
+  'recusa pelo ADMIN avisa o dono da reserva');
+SELECT pg_temp.afirmar(
+  (SELECT count(*) FROM notificacoes WHERE tipo = 'reserva_criada' AND usuario_id IS NOT NULL) = 0,
+  'aviso de reserva criada vai só para a equipe');
 
 ROLLBACK;
 \echo '--- Todos os testes passaram (alterações revertidas com ROLLBACK) ---'

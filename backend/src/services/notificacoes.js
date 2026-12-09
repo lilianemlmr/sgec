@@ -1,16 +1,29 @@
 import pg from "pg";
 
-const clientes = new Set();
+// Cada conexão aberta guarda para quem ela é: a equipe (usuarioId null)
+// ou um solicitante (usuarioId = id dele).
+const clientes = new Map();
 let reconectando = false;
 
 function enviarParaTodos(texto) {
-  for (const res of clientes) {
+  for (const res of clientes.keys()) {
     res.write(texto);
   }
 }
 
-export function adicionarCliente(res) {
-  clientes.add(res);
+function enviarNotificacao(payload) {
+  const { usuario_id: para } = JSON.parse(payload);
+  const texto = `event: notificacao\ndata: ${payload}\n\n`;
+
+  for (const [res, usuarioId] of clientes) {
+    if ((para ?? null) === usuarioId) {
+      res.write(texto);
+    }
+  }
+}
+
+export function adicionarCliente(res, usuarioId = null) {
+  clientes.set(res, usuarioId);
   res.on("close", () => clientes.delete(res));
 }
 
@@ -34,7 +47,7 @@ export async function iniciarOuvinte() {
   });
 
   client.on("notification", (mensagem) => {
-    enviarParaTodos(`event: notificacao\ndata: ${mensagem.payload}\n\n`);
+    enviarNotificacao(mensagem.payload);
   });
   client.on("error", agendarReconexao);
   client.on("end", agendarReconexao);

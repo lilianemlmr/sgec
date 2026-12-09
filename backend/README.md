@@ -1,4 +1,4 @@
-# SGEC — API (back-end)
+-# SGEC — API (back-end)
 
 API REST do Sistema de Gestão de Espaços Compartilhados (SGEC), feita em Node.js com Express e PostgreSQL.
 
@@ -117,6 +117,17 @@ Legenda: 🔓 pública · 🔐 qualquer usuário logado · 👑 só ADMIN
 ```
 
 - `tipo`: `reserva_criada` ou `reserva_cancelada`. A lista inclui também `lida`.
+
+### Notificações do solicitante — `/notificacoes`
+
+| Método | Rota | Acesso | Parâmetros | Resposta |
+|---|---|---|---|---|
+| GET | `/notificacoes/stream` | 🔐 | `?token=<token>` | Stream SSE com eventos `notificacao` só do usuário logado |
+| GET | `/notificacoes` | 🔐 | `?lidas=false` ou `?lidas=true` (opcional) | Últimas 50 notificações do usuário |
+| PATCH | `/notificacoes/:id/lida` | 🔐 | — | Notificação marcada como lida (404 se não for dele) |
+
+- O banco avisa o dono da reserva quando a equipe **aprova**, **recusa** (com a justificativa na mensagem) ou **cancela** a reserva.
+- `tipo`: `reserva_aprovada`, `reserva_recusada` ou `reserva_cancelada`. O formato é o mesmo das notificações do admin, com `usuario_id` do destinatário.
 - Exemplo no painel:
 
 ```javascript
